@@ -1,0 +1,51 @@
+---
+title: 'Blocked Requests'
+description: 'Why the API rejects a request with "Request blocked", what is checked, and what to do about it.'
+---
+
+The Swarms API rejects requests whose text contains terms associated with scams and fraud, such as crypto theft, phishing, payment fraud, credential theft and malware. The check exists to keep the API from being used to write scam content, and it is tuned so that ordinary requests never trip it.
+
+## What You Get Back
+
+A blocked request returns `400 Bad Request` with the term that matched:
+
+```json
+{
+  "detail": "Request blocked: it contains a term this API does not allow ('seed phrase'). Remove it and retry, or contact support if this is a mistake."
+}
+```
+
+A blocked request is rejected before anything else happens: it is not run, not billed, and does not count against your [rate limits](/docs/documentation/resources/ratelimits).
+
+## What Is Checked
+
+- **Every endpoint that takes a JSON body** (`POST`, `PUT` and `PATCH`), including agent, swarm, chat, Responses, Messages, reasoning agent and workflow completions.
+- **Every text value in the body**, wherever it appears: the task, system prompts, agent names and descriptions, message history and nested fields.
+- **Whole terms, ignoring case and spacing.** A term matches from the start of a word, in any capitalization, and with any amount of whitespace between its words, so `Seed   Phrase` matches `seed phrase`.
+- **Not images.** Long unbroken strings such as base64-encoded images are skipped.
+
+The list of terms is not published. It covers the categories above, with examples like `seed phrase`, `wallet drainer` and `rug pull`.
+
+## If Your Request Is Blocked
+
+1. Read the term in the error message, then remove it from your request and retry.
+2. If you believe the block is a mistake, for example because you work on fraud prevention, contact [technical support](/docs/documentation/resources/technical-support) with the `detail` message and the endpoint you called.
+
+```python
+import os
+
+import requests
+
+response = requests.post(
+    "https://api.swarms.world/v1/agent/completions",
+    headers={"x-api-key": os.environ["SWARMS_API_KEY"]},
+    json={
+        "agent_config": {"agent_name": "Helper", "model_name": "gpt-5.4-mini", "max_loops": 1},
+        "task": "Explain what a seed phrase is.",
+    },
+    timeout=60,
+)
+
+if response.status_code == 400 and response.json()["detail"].startswith("Request blocked"):
+    print("Blocked:", response.json()["detail"])
+```

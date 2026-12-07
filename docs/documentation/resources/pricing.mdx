@@ -133,6 +133,19 @@ How tokens are counted:
 - **Cached and reasoning tokens.** Cached input tokens are billed at the model's normal input price, and reasoning tokens at its output price.
 - **Reasoning agents.** `AgentJudge` and `ReflexionAgent` bill the provider-reported tokens of every LLM call their internal agents make, every loop included. `self-consistency` and `consistency-agent` send the prompt once per sample, so they bill the API's count of the prompt (agent name, description, system prompt and task) × `num_samples` as input, plus the counted tokens of the returned `outputs`: `num_samples: 5` costs about five times the prompt. `num_samples` must be 1 to 2,000 (422 otherwise), and `output_type` is ignored.
 
+### Streams that end early
+
+A streamed run is billed for the work done before it stopped, whether your client disconnected or the run failed partway:
+
+| What happened | What you pay |
+|---|---|
+| A single-agent stream (`/v1/agent/completions`, `/v1/chat/completions`, `/v1/responses`, `/v1/messages`) stops after some tokens were sent | The input tokens, plus the output tokens already streamed. The model call is cancelled, so nothing after that point is billed. |
+| A single-agent stream fails before its first token | Nothing |
+| A `SequentialWorkflow` or `AgentRearrange` swarm stream stops after some tokens were sent | The tokens each agent had streamed so far |
+| Any other swarm type with `stream: true` loses its client | The full run. These types run to completion before sending, so the run finishes and is billed as usual. |
+
+The run is logged with `cut_off: true` and the output streamed so far. Fetch it with [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) using the `job_id` from the stream's first event.
+
 ### Flat fees
 
 | Fee | Price | Applies to |

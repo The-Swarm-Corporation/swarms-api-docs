@@ -7,12 +7,13 @@ Stop copy-pasting docs. If you're vibe coding in Cursor, automating with Claude 
 
 ## Overview
 
-Two ways to give your coding agent full access to the Swarms API documentation:
+Three ways to give your coding agent access to the Swarms API documentation:
 
 | Method | Best For | URL |
 |--------|----------|-----|
 | **MCP Server** | Agents with MCP support (Claude Code, Cursor, Windsurf, etc.) | `https://docs.swarms.ai/mcp` |
 | **llms.txt** | Paste-and-go context for any LLM or vibe coding session | `https://docs.swarms.ai/llms.txt` |
+| **The API's own AGENTS.md and llms.txt** | A short, always-current briefing served by the API itself | `https://api.swarms.world/AGENTS.md`, `https://api.swarms.world/llms.txt` |
 
 No API key required for either. No installation needed.
 
@@ -219,6 +220,33 @@ Then reference the local file in your IDE or agent config.
 
 ---
 
+## Option 3: The API's Own AGENTS.md and llms.txt
+
+The API serves two short files about itself. They are published with each API release, so they always match the API that is running, and they need no API key.
+
+| File | What it contains |
+|------|------------------|
+| [`https://api.swarms.world/AGENTS.md`](https://api.swarms.world/AGENTS.md) | Instructions for coding agents, in Markdown: base URL and auth, which endpoint to use for which job, models, conversation history, billing, errors and retries, and debugging |
+| [`https://api.swarms.world/llms.txt`](https://api.swarms.world/llms.txt) | A one-screen summary in the [llms.txt](https://llmstxt.org) format: base URL, auth, the endpoints, and links to the OpenAPI spec, the API's MCP server and these docs |
+
+Both are a few kilobytes, small enough to keep in an agent's context for a whole session. Use them as a starting briefing, and the docs MCP server or the docs `llms.txt` above when the agent needs full detail.
+
+**Tell your agent to read it first:**
+
+```
+Before writing code against the Swarms API, fetch https://api.swarms.world/AGENTS.md and follow it.
+```
+
+**Or save it into your project**, so agents that read an `AGENTS.md` file pick it up automatically:
+
+```bash
+curl -s https://api.swarms.world/AGENTS.md -o SWARMS_API_AGENTS.md
+```
+
+Then reference `SWARMS_API_AGENTS.md` from your project's own `AGENTS.md` or `CLAUDE.md`.
+
+---
+
 ## MCP Server Specification
 
 ```json
@@ -258,6 +286,8 @@ Then reference the local file in your IDE or agent config.
 |----------|------|
 | **MCP Server** | `https://docs.swarms.ai/mcp` |
 | **llms.txt** | `https://docs.swarms.ai/llms.txt` |
+| **API AGENTS.md** | `https://api.swarms.world/AGENTS.md` |
+| **API llms.txt** | `https://api.swarms.world/llms.txt` |
 | **Swarms API Docs** | [docs.swarms.ai](https://docs.swarms.ai) |
 | **Get API Key** | [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys) |
 | **Model Context Protocol** | [modelcontextprotocol.io](https://modelcontextprotocol.io) |

@@ -1,33 +1,46 @@
 ---
 title: 'Global Availability'
-description: 'Swarms API base URL and network-level notes for connecting from anywhere.'
+description: 'The Swarms API base URL, how requests are routed between regions, and the regional hostnames you can pin to.'
 ---
-
-<Warning>
-This page previously described a named multi-region deployment (specific regions, automatic geographic routing, and per-region load balancing). Those infrastructure details could not be verified against the Swarms API application source and have been removed rather than restated as fact. If you rely on region-specific guarantees (data residency, regional failover SLAs), confirm current infrastructure details with the Swarms team before depending on them.
-</Warning>
 
 ## Connecting to the API
 
-All requests go to a single base URL regardless of where you connect from:
+Send every request to the global base URL:
 
 ```
 https://api.swarms.world
 ```
 
-There is no region-specific hostname or path — use this base URL for every request, from any location.
+`api.swarms.world` routes each request to the nearest healthy region. If a region fails its health check, its traffic goes to the other regions, so you don't need to configure anything or handle region failover yourself.
 
 ```bash
 curl -H "x-api-key: $SWARMS_API_KEY" \
      https://api.swarms.world/health
 ```
 
+## Regional Hostnames
+
+To send requests to one specific region, use its hostname in place of `api.swarms.world`. Paths, request bodies and responses are identical.
+
+| Region | Hostname |
+|---|---|
+| US East (N. Virginia) | `https://us-east-1.api.swarms.world` |
+| US West (N. California) | `https://us-west-1.api.swarms.world` |
+
+```bash
+curl -H "x-api-key: $SWARMS_API_KEY" \
+     https://us-west-1.api.swarms.world/health
+```
+
+- **Your account is the same everywhere.** Your API key, credits, logs and job lookups work identically through every hostname.
+- **A pinned hostname has no failover.** If that region is down, requests to its hostname fail instead of moving to another region. Use `api.swarms.world` unless you have a reason to pin.
+- **Use pinning for** keeping latency predictable from a fixed location, or for testing one region.
+
 ## What This Means for Your Integration
 
-- **No configuration needed**: Point your client at `https://api.swarms.world` — there is nothing region-specific to select or configure.
-- **Standard HTTP networking applies**: Latency to `https://api.swarms.world` depends on your own network path and DNS resolution, like any other HTTPS API.
-- **Retries and timeouts**: Treat the API like any internet-hosted HTTPS service — implement normal timeout and retry handling (see [Rate Limit Headers](/docs/documentation/resources/rate-limit-headers) for `Retry-After` on 429s).
+- **No configuration needed**: Point your client at `https://api.swarms.world`. Region selection and failover happen for you.
+- **Retries and timeouts**: Implement normal timeout and retry handling as with any HTTPS API. See [Rate Limit Headers](/docs/documentation/resources/rate-limit-headers) for `Retry-After` on 429s.
 
 ## If You Need Region or Residency Guarantees
 
-If your use case requires guarantees about where requests are processed or data is stored, contact [technical support](/docs/documentation/resources/technical-support) or your account team directly rather than relying on this page — those details are outside what the public API surface exposes.
+The regions above decide where requests are processed. Account data such as keys, credits and logs is shared across them. If your use case requires guarantees about where data is stored, contact [technical support](/docs/documentation/resources/technical-support) or your account team.

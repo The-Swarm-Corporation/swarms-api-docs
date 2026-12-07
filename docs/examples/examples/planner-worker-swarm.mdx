@@ -1,0 +1,135 @@
+---
+title: "Planner / Worker Swarm Example"
+description: "Let a planner split a goal into sub-tasks for your worker agents, with a judge deciding when the work is done"
+---
+
+## Competitive Research with a Planner and Workers
+
+In a `PlannerWorkerSwarm` you supply only the workers. The swarm adds a planner that breaks the goal into sub-tasks, your workers pick those sub-tasks up from a shared queue and run them in parallel, and a judge checks the results to decide whether another round is needed.
+
+### What This Example Shows
+
+- Running a `PlannerWorkerSwarm` with two worker agents
+- Reading the planner's plan and each worker's results from the response
+- Using `max_loops` to allow more planning rounds
+
+### How It Works
+
+```mermaid
+flowchart TD
+    G[Goal] --> P[Planner]
+    P --> Q[Sub-task queue]
+    Q --> W1[Research-Worker]
+    Q --> W2[Writing-Worker]
+    W1 --> J[Judge]
+    W2 --> J
+    J -->|done| O[Result]
+    J -.->|gaps found| P
+```
+
+- **You supply the workers.** Every agent in `agents` is a worker. At least one is required.
+- **The planner and judge are built in.** The swarm creates them; they are not configurable through the request.
+- **`max_loops` caps the rounds.** Each round is plan, work, judge. The swarm stops early when the judge says the goal is met.
+
+### Step 1: Setup
+
+```python
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+```
+
+### Step 2: Define the Workers
+
+Give each worker a description of the kind of sub-task it handles. Workers don't talk to each other; they only take tasks from the queue.
+
+```python
+payload = {
+    "name": "Competitive Landscape",
+    "description": "Plan and execute a short competitive comparison",
+    "swarm_type": "PlannerWorkerSwarm",
+    "max_loops": 2,
+    "task": "Compare three popular note-taking apps on price, platforms and collaboration features, and recommend one for a small team.",
+    "agents": [
+        {
+            "agent_name": "Research-Worker",
+            "description": "Executes research sub-tasks: gathers facts about products",
+            "system_prompt": "Execute the research sub-task you are given. Return concrete facts in under 150 words.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 600,
+        },
+        {
+            "agent_name": "Writing-Worker",
+            "description": "Executes writing sub-tasks: comparisons, tables and recommendations",
+            "system_prompt": "Execute the writing sub-task you are given. Be concise and structured.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 600,
+        },
+    ],
+}
+```
+
+### Step 3: Run It and Read the Results
+
+```python
+response = requests.post(
+    f"{API_BASE_URL}/v1/swarm/completions",
+    headers=headers,
+    json=payload,
+    timeout=600,
+)
+response.raise_for_status()
+result = response.json()
+
+for message in result["output"]:
+    print(f"--- {message['role']} ---\n{message['content']}\n")
+
+print("Cost:", result["usage"]["total_cost"])
+```
+
+`output` starts with a `Planner` entry describing the plan, followed by the workers' results, each labelled with the sub-task it worked on.
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/swarm/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Competitive Landscape",
+    "swarm_type": "PlannerWorkerSwarm",
+    "max_loops": 2,
+    "task": "Compare three popular note-taking apps on price, platforms and collaboration features, and recommend one for a small team.",
+    "agents": [
+      {"agent_name": "Research-Worker", "description": "Executes research sub-tasks", "model_name": "gpt-5.4-mini", "max_loops": 1},
+      {"agent_name": "Writing-Worker", "description": "Executes writing sub-tasks", "model_name": "gpt-5.4-mini", "max_loops": 1}
+    ]
+  }'
+```
+
+### Tips
+
+- **Describe workers by the work they do.** The planner reads the worker descriptions when it writes sub-tasks.
+- **Start with `max_loops` of 1 or 2.** More rounds help with open-ended goals but take longer and cost more.
+- **Set timeouts generously.** Planning, parallel work and judging take longer than a single-agent call; allow several minutes.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="PlannerWorkerSwarm Reference" icon="book" href="/docs/documentation/multi-agent/planner_worker_swarm">
+    Full reference for the PlannerWorkerSwarm swarm type
+  </Card>
+  <Card title="Hierarchical Workflow" icon="sitemap" href="/docs/examples/examples/hierarchical-workflow">
+    A director that assigns work to specific agents
+  </Card>
+</CardGroup>

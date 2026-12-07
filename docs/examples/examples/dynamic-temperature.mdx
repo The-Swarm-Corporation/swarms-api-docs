@@ -1,0 +1,99 @@
+---
+title: "Dynamic Temperature"
+description: "Vary an agent's temperature on every loop with dynamic_temperature_enabled for more varied multi-loop output"
+---
+
+## Vary the Temperature on Every Loop
+
+`dynamic_temperature_enabled: true` gives the agent a new random temperature between 0.0 and 1.0 at the start of every loop. Over several loops the agent alternates between focused, low-temperature turns and freer, high-temperature ones, which is useful for brainstorming and for drafting variations.
+
+### What This Example Shows
+
+- Turning on dynamic temperature for a multi-loop agent
+- When to use it, and when not to
+
+### How It Works
+
+- **A new temperature every loop.** Each loop, including the first, picks a random value from 0.0 to 1.0.
+- **It replaces `temperature`.** Any `temperature` you set is overridden once dynamic temperature is on.
+- **It matters with `max_loops` above 1.** With one loop the agent gets one random temperature, which is rarely what you want.
+- **No extra cost.** It changes a setting on the model call; billing is the same as any run with the same tokens.
+- **Some models ignore temperature.** Reasoning models such as the `gpt-5` family may not use it, so dynamic temperature has little effect on them.
+
+### Step 1: Setup
+
+```python
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+```
+
+### Step 2: A Brainstorming Agent
+
+```python
+payload = {
+    "agent_config": {
+        "agent_name": "Name-Brainstormer",
+        "system_prompt": "Each turn, propose three new product names that differ from any you proposed before.",
+        "model_name": "gpt-4.1",
+        "dynamic_temperature_enabled": True,
+        "max_loops": 3,
+        "max_tokens": 200,
+    },
+    "task": "Brainstorm names for a budgeting app aimed at college students.",
+}
+
+response = requests.post(
+    f"{API_BASE_URL}/v1/agent/completions",
+    headers=headers,
+    json=payload,
+    timeout=180,
+)
+response.raise_for_status()
+
+for turn in response.json()["outputs"]:
+    print(turn["content"], "\n")
+```
+
+`outputs` has one entry per loop, so you can see how the ideas change from turn to turn.
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/agent/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_config": {
+      "agent_name": "Name-Brainstormer",
+      "model_name": "gpt-4.1",
+      "dynamic_temperature_enabled": true,
+      "max_loops": 3,
+      "max_tokens": 200
+    },
+    "task": "Brainstorm names for a budgeting app aimed at college students."
+  }'
+```
+
+### When Not to Use It
+
+Leave it off when you need the same answer for the same input: data extraction, classification, structured outputs or anything you compare across runs. Set a fixed low `temperature` instead.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Provider Options with llm_args" icon="sliders" href="/docs/examples/examples/llm-args">
+    Seeds, penalties and other sampling options
+  </Card>
+  <Card title="Agent Completions" icon="robot" href="/docs/documentation/capabilities/agent">
+    Every field an agent accepts
+  </Card>
+</CardGroup>

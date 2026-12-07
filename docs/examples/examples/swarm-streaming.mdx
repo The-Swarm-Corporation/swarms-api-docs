@@ -65,6 +65,10 @@ When `stream=true` is set on **any** swarm type, `/v1/swarm/completions` respond
 </Warning>
 
 <Note>
+If your client disconnects mid-stream, a `SequentialWorkflow` or `AgentRearrange` run stops and is billed for the tokens each agent had streamed. Every other swarm type finishes its run and is billed in full, because it runs before sending. See [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
+</Note>
+
+<Note>
 The defining feature of per-token swarm streaming is that **every `chunk` event carries an `agent` field**. That's how you attribute a token to the correct worker when multiple agents are running. Single-agent streaming on `/v1/agent/completions` does not need this — there is only one agent.
 </Note>
 
@@ -270,7 +274,7 @@ The interleaved chunk stream becomes N independent, growing text buffers — exa
     Two common causes: (1) you forgot `stream=True` on the `requests.post` call (the API streams but your client buffers the whole response), or (2) a reverse proxy is buffering. Set `X-Accel-Buffering: no` in your request headers and make sure your client reads with `response.iter_lines()`, not `response.text`.
   </Accordion>
   <Accordion title="Can I fetch a streamed run again later?">
-    [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) with the `job_id` from the `metadata` event returns what was stored for the run: `job_id`, `status`, `swarm_name`, `usage`, `execution_time` and `timestamp`. The swarm's output is not stored for a streamed run, so collect it from the `chunk` events while you stream.
+    [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) with the `job_id` from the `metadata` event returns what was stored for the run: `job_id`, `status`, `swarm_name`, the swarm's `output`, `usage`, `execution_time` and `timestamp`. You can stream the answer live and still fetch the whole output later by `job_id`.
   </Accordion>
   <Accordion title="How do I know when an individual agent is finished vs. the whole swarm?">
     `agent_end` fires once per agent (on the two per-token swarm types only). `end` fires once for the entire swarm after the last agent finishes and usage is reported, followed by a final `done` event. If you want to update per-agent UI state, key off `agent_end`; if you want to dismiss a global spinner, key off `end` or `done`.
