@@ -7,7 +7,7 @@ description: "Step-by-step guide to launching a tokenized agent in Frenzy mode w
 This guide walks through launching a tokenized agent with `fee_selection: "frenzy"` — a mode that doubles the bonding curve fees and places your token on the Frenzy leaderboard for increased visibility.
 
 **What you need:**
-- A Swarms API key ([get one here](https://swarms.world/platform/api-keys))
+- A Swarms API key ([get one here](https://cloud.swarms.world/api-keys))
 - A Solana wallet private key with at least **0.04 SOL** for transaction fees
 
 ---
@@ -291,7 +291,7 @@ curl -X POST https://swarms.world/api/token/launch \
 {
   "error": "Authentication failed",
   "message": "Invalid or missing API key. Please check your API key and try again.",
-  "how_to_get_key": "https://swarms.world/platform/api-keys",
+  "how_to_get_key": "https://cloud.swarms.world/api-keys",
   "status_code": 401
 }
 ```
@@ -302,4 +302,4 @@ curl -X POST https://swarms.world/api/token/launch \
 
 - [Token Launch API](/docs/marketplace/token-launch-api) — Full parameter reference.
 - [Token Launch Batch API](/docs/marketplace/token-launch-batch-api) — Launch up to 50 tokens in one request.
-- [API Keys](https://swarms.world/platform/api-keys) — Create and manage your API key.
+- [API Keys](https://cloud.swarms.world/api-keys) — Create and manage your API key.

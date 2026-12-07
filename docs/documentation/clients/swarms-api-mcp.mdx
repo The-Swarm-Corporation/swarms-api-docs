@@ -14,27 +14,20 @@ The Swarms API MCP Server is a **hosted remote server** that exposes the entire 
 | **URL** | `https://api.swarms.world/mcp` |
 | **Transport** | Streamable HTTP |
 | **Protocol version** | `2025-06-18` |
-| **Session handling** | Stateless — no `Mcp-Session-Id` to track |
-| **Authentication** | `x-api-key` header, supplied per request by the caller |
-| **Tools exposed** | 23 |
+| **Session handling** | Stateless: no `Mcp-Session-Id` to track |
+| **Authentication** | Your API key in the `x-api-key` header (or `Authorization: Bearer <key>`) on every request |
+| **Tools exposed** | 28, one per `/v1` route |
 | **Upstream base URL** | `https://api.swarms.world` |
 | **Installation** | None |
 
 ### Authentication
 
-The server holds **no API key of its own**. Every caller supplies their own key on the MCP request via the `x-api-key` header, and the server forwards it upstream. Your key is never passed as a tool argument, so it is never visible to the model driving the tools.
+The server holds **no API key of its own**. Send your key on every MCP request in the `x-api-key` header (or `Authorization: Bearer <key>`). Each tool call is replayed against the API with that key, so auth, billing and rate limits are exactly the same as calling the endpoint directly. The key is never a tool argument, so the model driving the tools never sees it.
 
-Get a key from the [API Keys page](https://swarms.world/platform/api-keys).
-
-Calling a tool without a key returns a normal MCP error result rather than a transport failure:
-
-```
-This server requires callers to supply their own credentials. Send x-api-key
-with your MCP request.
-```
+Get a key from the [API Keys page](https://cloud.swarms.world/api-keys).
 
 <Note>
-`tools/list` works without a key, so agents can discover the tool surface before you authenticate. Only `tools/call` requires credentials.
+Every request needs the key, including `initialize` and `tools/list`. Without one the server answers with HTTP `401` and the normal "Missing API key" error body, before any MCP message is processed.
 </Note>
 
 ## Setup by Client
@@ -99,144 +92,117 @@ Any client that supports remote MCP servers over Streamable HTTP works with the 
 
 ## Available Tools
 
-Tool names mirror the underlying API operation IDs, so a tool maps one-to-one onto an endpoint you can find in the [API Reference](https://docs.swarms.ai/api-reference).
+Each tool is named after its endpoint's route name and runs that endpoint. `tools/list` returns 28 tools, one for every `/v1` route except the two deprecated paths (`/v1/swarm/logs` and `/v1/metrics/summary`). `GET` tools are marked read-only (`readOnlyHint: true`), and each tool's `title` is the endpoint's summary from the [API Reference](https://docs.swarms.ai/api-reference).
 
 ### Agents
 
 | Tool | Endpoint | Purpose |
 |------|----------|---------|
-| `run_agent_v1_agent_completions_post` | `POST /v1/agent/completions` | Execute a single agent completion |
-| `run_agent_batch_v1_agent_batch_completions_post` | `POST /v1/agent/batch/completions` | Execute many agent completions in parallel |
-| `list_agents_v1_agents_list_get` | `GET /v1/agents/list` | List available agent configurations |
+| `run_agent` | `POST /v1/agent/completions` | Run a single agent |
+| `run_agent_batch` | `POST /v1/agent/batch/completions` | Run many agent completions in parallel (premium) |
+| `list_agents` | `GET /v1/agents/list` | List the agent configurations you have used |
 
 ### Swarms
 
 | Tool | Endpoint | Purpose |
 |------|----------|---------|
-| `run_swarm_v1_swarm_completions_post` | `POST /v1/swarm/completions` | Execute a multi-agent swarm |
-| `run_batch_completions_v1_swarm_batch_completions_post` | `POST /v1/swarm/batch/completions` | Execute many swarms in parallel |
-| `check_swarm_types_v1_swarms_available_get` | `GET /v1/swarms/available` | List available swarm architectures |
+| `run_swarm` | `POST /v1/swarm/completions` | Run a multi-agent swarm |
+| `run_batch_completions` | `POST /v1/swarm/batch/completions` | Run many swarms in parallel (premium) |
+| `check_swarm_types` | `GET /v1/swarms/available` | List swarm types and their metadata |
 
 ### Specialized Workflows
 
 | Tool | Endpoint | Purpose |
 |------|----------|---------|
-| `run_graph_workflow_v1_graph_workflow_completions_post` | `POST /v1/graph-workflow/completions` | Execute a graph-based workflow |
-| `run_batched_grid_workflow_v1_batched_grid_workflow_comple_0dda3b` | `POST /v1/batched-grid-workflow/completions` | Execute a batched grid workflow |
-| `run_auto_agent_builder_v1_auto_agent_builder_completions_post` | `POST /v1/auto-agent-builder/completions` | Generate agent configurations from a task |
-| `run_reasoning_agent_completions_v1_reasoning_agent_comple_a8b363` | `POST /v1/reasoning-agent/completions` | Execute a reasoning agent completion |
-| `get_reasoning_agent_types_v1_reasoning_agent_types_get` | `GET /v1/reasoning-agent/types` | List reasoning agent types |
+| `run_graph_workflow` | `POST /v1/graph-workflow/completions` | Run a graph workflow (premium) |
+| `run_batched_grid_workflow` | `POST /v1/batched-grid-workflow/completions` | Run a batched grid workflow (premium) |
+| `run_auto_agent_builder` | `POST /v1/auto-agent-builder/completions` | Generate agent configurations from a task |
+| `run_reasoning_agent_completions` | `POST /v1/reasoning-agent/completions` | Run a reasoning agent (premium) |
+| `get_reasoning_agent_types` | `GET /v1/reasoning-agent/types` | List reasoning agent types |
+
+### Decision Models
+
+| Tool | Endpoint | Purpose |
+|------|----------|---------|
+| `run_decision_model_completions` | `POST /v1/decision/completions` | Answer questions about a text with a decision model |
+| `run_systemone_completions` | `POST /v1/systemone` | The same, in the TypeSafe SDK format |
+| `get_decision_models` | `GET /v1/decision/models` | List decision models and prices |
+
+### OpenAI- and Anthropic-Compatible
+
+| Tool | Endpoint | Purpose |
+|------|----------|---------|
+| `chat_completions` | `POST /v1/chat/completions` | OpenAI-compatible chat completions |
+| `create_response` | `POST /v1/responses` | OpenAI Responses API-compatible |
+| `messages` | `POST /v1/messages` | Anthropic Messages API-compatible |
 
 ### Models and Tools
 
 | Tool | Endpoint | Purpose |
 |------|----------|---------|
-| `get_available_models_v1_models_available_get` | `GET /v1/models/available` | List available AI models |
-| `list_models_v1_models_get` | `GET /v1/models` | List models (OpenAI-compatible shape) |
-| `chat_completions_v1_chat_completions_post` | `POST /v1/chat/completions` | OpenAI-compatible chat completions |
-| `get_available_tools_v1_tools_available_get` | `GET /v1/tools/available` | List available API tools |
+| `get_available_models` | `GET /v1/models/available` | Models you can use, with prices |
+| `list_models` | `GET /v1/models` | Models in the OpenAI list shape |
+| `get_model_pricing` | `GET /v1/models/pricing` | Price of one model (`model_name` argument) |
+| `get_available_tools` | `GET /v1/tools/available` | Built-in agent tools |
 
 ### Account and Monitoring
 
 | Tool | Endpoint | Purpose |
 |------|----------|---------|
-| `get_rate_limits_v1_rate_limits_get` | `GET /v1/rate/limits` | Rate limits and current usage |
-| `credit_balance_v1_account_credits_get` | `GET /v1/account/credits` | Credit balance |
-| `usage_costs_v1_usage_costs_get` | `GET /v1/usage/costs` | Comprehensive pricing details |
-| `get_metrics_summary_v1_account_metrics_summary_get` | `GET /v1/account/metrics/summary` | User metrics summary |
-| `get_logs_v1_account_logs_get` | `GET /v1/account/logs` | API request logs |
-| `premium_endpoints_v1_account_premium_endpoints_get` | `GET /v1/account/premium-endpoints` | Premium endpoint availability |
-| `health_health_get` | `GET /health` | Health check |
-| `root_get` | `GET /` | API root |
+| `credit_balance` | `GET /v1/account/credits` | Credit balance |
+| `get_rate_limits` | `GET /v1/rate/limits` | Rate limits and current usage |
+| `usage_costs` | `GET /v1/usage/costs` | Flat fees, fallback rates and the night-time discount |
+| `get_metrics_summary` | `GET /v1/account/metrics/summary` | Usage metrics summary |
+| `get_logs` | `GET /v1/account/logs` | Request logs (`limit` and `offset` arguments) |
+| `get_job` | `GET /v1/job/{job_id}` | A stored completion by `job_id` |
+| `premium_endpoints` | `GET /v1/account/premium-endpoints` | Endpoints that need a premium plan |
+
+## Tool Arguments
+
+A tool's arguments are the endpoint's JSON body fields, plus its path and query parameters as top-level arguments (for example `job_id` for `get_job`, `model_name` for `get_model_pricing`). Each tool's full `inputSchema` is in `tools/list`.
+
+- **Batch tools take a `requests` array.** `run_agent_batch` and `run_batch_completions` wrap the endpoint's JSON array body in one argument: `{"requests": [ ... ]}`.
+- **No streaming.** A tool returns one result, so `stream` is not offered and an agent's `streaming_on` is ignored.
+- **The endpoint validates the arguments.** Invalid arguments come back as the endpoint's `422` or `400` body in an `isError` result.
+
+### `run_agent`
+
+| Argument | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `agent_config` | object | **Yes** | The agent specification. See [AgentSpec](/docs/documentation/capabilities/agent#agentspec-object) |
+| `task` | string | No | The task for the agent to complete |
+| `history` | object \| array | No | Prior turns to continue from |
+| `img` | string | No | A single image, as an `https://` URL or base64 |
+| `imgs` | array of string | No | Several images |
+| `tools_enabled` | array of string | No | Built-in tools: `auto_search`, `web_scraper` |
+
+### `run_swarm`
+
+Takes the [SwarmSpec](/docs/documentation/multi-agent/swarm_completions) fields: `name`, `description`, `agents`, `swarm_type`, `task` or `tasks`, `max_loops`, `rearrange_flow` and the swarm-type settings. Valid `swarm_type` values (from `check_swarm_types`):
+
+`AgentRearrange`, `MixtureOfAgents`, `SequentialWorkflow`, `ConcurrentWorkflow`, `GroupChat`, `MultiAgentRouter`, `HierarchicalSwarm`, `MajorityVoting`, `CouncilAsAJudge`, `HeavySwarm`, `LLMCouncil`, `DebateWithJudge`, `RoundRobin`, `PlannerWorkerSwarm`
 
 <Note>
-Two tool names are truncated with a hash suffix (`..._comple_a8b363`, `..._comple_0dda3b`). MCP caps tool-name length, so the server truncates and appends a stable hash to keep names unique. Copy them exactly as written.
+Batched grid workflows and graph workflows are separate endpoints, not `swarm_type` values. Use the `run_batched_grid_workflow` and `run_graph_workflow` tools.
 </Note>
 
 ## Reading a Tool Result
 
-Every tool call returns both representations of the upstream response:
-
-- **`structuredContent`** — the parsed JSON object. Use this. No string parsing.
-- **`content[0].text`** — a human-readable rendering: an HTTP status line, then the pretty-printed JSON body.
+A tool result has one text block holding the endpoint's JSON response body, exactly as the endpoint returns it. Parse it as JSON:
 
 ```json
 {
   "content": [
     {
       "type": "text",
-      "text": "HTTP 200 OK — POST /v1/agent/completions\n{\n  \"job_id\": \"agent-b0abf28…\",\n  …\n}"
+      "text": "{\"status\":\"success\",\"agent_types\":[\"AgentJudge\",\"ReflexionAgent\",\"self-consistency\",\"consistency-agent\"]}"
     }
   ],
-  "structuredContent": {
-    "job_id": "agent-b0abf28…",
-    "success": true,
-    "name": "research-agent",
-    "outputs": [
-      { "role": "research-agent", "content": "…", "timestamp": "…" }
-    ],
-    "usage": {
-      "input_tokens": 7,
-      "output_tokens": 62,
-      "total_tokens": 69,
-      "total_cost": 0.001192
-    }
-  },
   "isError": false
 }
 ```
 
-An upstream failure comes back as `isError: true` with the message in `content[0].text` — it is a tool-level error, not a transport exception, so your client will not throw.
-
-## Core Tool Parameters
-
-### `run_agent_v1_agent_completions_post`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `agent_config` | object | **Yes** | The agent specification (see below) |
-| `task` | string | No | The task for the agent to complete |
-| `history` | object \| array | No | Prior tasks and responses |
-| `img` | string | No | A single base64-encoded image |
-| `imgs` | array of string | No | Multiple base64-encoded images |
-| `tools_enabled` | array of string | No | Tools the agent may use |
-
-Common `agent_config` fields:
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `agent_name` | string | — | Identifies the agent's role |
-| `system_prompt` | string | — | Initial instruction shaping behavior |
-| `model_name` | string | `claude-sonnet-5` | Model to run |
-| `max_tokens` | integer | `16000` | Output token cap |
-| `max_loops` | integer \| `"auto"` | `1` | Iterations, 1–50 or `"auto"` |
-| `temperature` | number | provider default | Randomness, 0–2 |
-| `fallback_models` | array of string | — | Models tried in order if the primary errors |
-| `role` | string | `worker` | Role within a swarm |
-
-### `run_swarm_v1_swarm_completions_post`
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `name` | string | No | Swarm identifier, max 100 chars |
-| `description` | string | No | What the swarm is for |
-| `agents` | array of agent specs | No | Participating agents, up to 2000 |
-| `swarm_type` | string | No | Architecture — see below |
-| `task` | string | No | The objective |
-| `tasks` | array of string | No | Multiple objectives |
-| `max_loops` | integer | `1` | Execution loops, up to 50 |
-| `rearrange_flow` | string | No | Task ordering for `AgentRearrange` |
-| `stream` | boolean | `false` | Stream output |
-
-Valid `swarm_type` values (from `GET /v1/swarms/available`):
-
-`AgentRearrange`, `MixtureOfAgents`, `SequentialWorkflow`, `ConcurrentWorkflow`, `GroupChat`, `MultiAgentRouter`, `HierarchicalSwarm`, `MajorityVoting`, `CouncilAsAJudge`, `HeavySwarm`, `LLMCouncil`, `DebateWithJudge`, `RoundRobin`, `PlannerWorkerSwarm`
-
-<Note>
-Batched grid workflows and graph workflows are separate endpoints
-(`POST /v1/batched-grid-workflow/completions`, `POST /v1/graph-workflow/completions`),
-not `swarm_type` values — see the Specialized Workflows tools below.
-</Note>
+When the endpoint returns a `4xx` or `5xx` status, `isError` is `true` and the text is the endpoint's error body, for example `{"detail": "The model 'not-a-real-model' does not exist or is no longer available. ..."}`. It is a tool-level result, not a transport exception, so your client does not throw.
 
 ## TypeScript
 
@@ -265,7 +231,7 @@ const client = new Client({ name: "swarms-client", version: "1.0.0" });
 await client.connect(transport);
 
 const result = await client.callTool({
-  name: "run_agent_v1_agent_completions_post",
+  name: "run_agent",
   arguments: {
     agent_config: {
       agent_name: "research-agent",
@@ -282,8 +248,8 @@ if (result.isError) {
   throw new Error(result.content[0].text);
 }
 
-// structuredContent is the parsed upstream JSON — no string parsing needed.
-const payload = result.structuredContent as any;
+// The text block is the endpoint's JSON response body.
+const payload = JSON.parse((result.content as any)[0].text);
 console.log(payload.outputs[0].content);
 console.log(`cost: $${payload.usage.total_cost}`);
 
@@ -305,7 +271,7 @@ const client = new Client({ name: "swarms-client", version: "1.0.0" });
 await client.connect(transport);
 
 const result = await client.callTool({
-  name: "run_swarm_v1_swarm_completions_post",
+  name: "run_swarm",
   arguments: {
     name: "market-analysis",
     description: "Research a market, then critique the research.",
@@ -335,7 +301,7 @@ if (result.isError) {
   throw new Error(result.content[0].text);
 }
 
-const payload = result.structuredContent as any;
+const payload = JSON.parse((result.content as any)[0].text);
 for (const message of payload.output) {
   console.log(`--- ${message.role} ---`);
   console.log(message.content);
@@ -400,7 +366,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let result = client
         .call_tool(
-            CallToolRequestParams::new("run_agent_v1_agent_completions_post").with_arguments(
+            CallToolRequestParams::new("run_agent").with_arguments(
                 json!({
                     "agent_config": {
                         "agent_name": "research-agent",
@@ -422,8 +388,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("{:?}", result.content).into());
     }
 
-    // structured_content is the parsed upstream JSON — no string parsing needed.
-    let payload = result.structured_content.ok_or("no structured content")?;
+    // The text block is the endpoint's JSON response body.
+    let text = result.content[0].as_text().ok_or("no text content")?;
+    let payload: serde_json::Value = serde_json::from_str(&text.text)?;
     println!("{}", payload["outputs"][0]["content"]);
     println!("cost: ${}", payload["usage"]["total_cost"]);
 
@@ -461,7 +428,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let result = client
         .call_tool(
-            CallToolRequestParams::new("run_swarm_v1_swarm_completions_post").with_arguments(
+            CallToolRequestParams::new("run_swarm").with_arguments(
                 json!({
                     "name": "market-analysis",
                     "description": "Research a market, then critique the research.",
@@ -496,7 +463,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("{:?}", result.content).into());
     }
 
-    let payload = result.structured_content.ok_or("no structured content")?;
+    let text = result.content[0].as_text().ok_or("no text content")?;
+    let payload: serde_json::Value = serde_json::from_str(&text.text)?;
     for message in payload["output"].as_array().unwrap() {
         println!("--- {} ---", message["role"].as_str().unwrap_or("?"));
         println!("{}", message["content"].as_str().unwrap_or(""));
@@ -528,6 +496,7 @@ pip install mcp
 
 ```python
 import asyncio
+import json
 import os
 
 import httpx
@@ -552,7 +521,7 @@ async def main() -> None:
         await session.initialize()
 
         result = await session.call_tool(
-            "run_agent_v1_agent_completions_post",
+            "run_agent",
             {
                 "agent_config": {
                     "agent_name": "research-agent",
@@ -567,7 +536,7 @@ async def main() -> None:
         if result.is_error:
             raise RuntimeError(result.content[0].text)
 
-        payload = result.structured_content
+        payload = json.loads(result.content[0].text)
         print(payload["outputs"][0]["content"])
 
 
@@ -589,37 +558,38 @@ curl -sS -X POST https://api.swarms.world/mcp \
         "id": 1,
         "method": "tools/call",
         "params": {
-          "name": "get_available_models_v1_models_available_get",
+          "name": "get_available_models",
           "arguments": {}
         }
       }'
 ```
 
-Responses come back as a single SSE `data:` frame. Because the server is stateless, there is no session to establish first and no `Mcp-Session-Id` to echo back.
+The response is a single JSON-RPC message. Because the server is stateless, there is no session to establish first and no `Mcp-Session-Id` to echo back.
 
 ## Error Handling
 
 | Scenario | How it surfaces | What to do |
 |----------|-----------------|------------|
-| Missing or invalid API key | `isError: true`, message names the `x-api-key` header | Set the header on the transport, not in tool arguments |
-| Rate limit exceeded | `isError: true` with the upstream 429 status line | Back off; check `get_rate_limits_v1_rate_limits_get` |
-| Invalid parameters | `isError: true` with the upstream 422 body | Compare against the tool's `inputSchema` from `tools/list` |
-| Insufficient credits | `isError: true` with the upstream error | Check `credit_balance_v1_account_credits_get` |
-| Long-running swarm | Client-side timeout | Raise the client's request timeout — large swarms can run for minutes |
+| Missing or invalid API key | HTTP `401` on the MCP request itself | Set the header on the transport, not in tool arguments |
+| Unknown tool name | JSON-RPC error `Unknown tool: <name>` | Use a name from `tools/list` |
+| Rate limit exceeded | `isError: true` with the endpoint's `429` body | Back off; check `get_rate_limits` |
+| Invalid arguments | `isError: true` with the endpoint's `422` or `400` body | Compare against the tool's `inputSchema` from `tools/list` |
+| Insufficient credits | `isError: true` with the endpoint's `402` body | Check `credit_balance` |
+| Premium-only tool on a free plan | `isError: true` with the endpoint's `403` body | See `premium_endpoints` |
+| Long-running swarm | Client-side timeout | Raise the client's request timeout; large swarms can run for minutes |
 
-Because failures arrive as `isError: true` rather than thrown exceptions, always check that flag before reading `structuredContent`.
+Because endpoint failures arrive as `isError: true` rather than thrown exceptions, always check that flag before parsing the result.
 
 ## Best Practices
 
 | Practice | Why |
 |----------|-----|
-| Read `structuredContent`, not `content[0].text` | The text block is a rendering with a status-line prefix; the structured block is already parsed |
 | Keep the key in the transport header | It stays out of tool arguments, so the model never sees it |
-| Check `isError` before reading results | Upstream failures are tool-level results, not exceptions |
+| Check `isError` before parsing results | Endpoint failures are tool-level results, not exceptions |
 | Raise client timeouts for swarms | Multi-agent runs routinely exceed default HTTP timeouts |
-| Cache `get_available_models_v1_models_available_get` | The model list changes rarely |
-| Prefer batch tools for bulk work | One call with many tasks beats many calls |
-| Watch `usage.total_cost` in responses | Every completion reports its own cost |
+| Cache `get_available_models` | The model list changes rarely |
+| Prefer the batch tools for bulk work | One call with many requests beats many calls |
+| Watch `usage.total_cost` in results | Every completion reports its own cost |
 
 ## Alternative: Local stdio Server
 
@@ -640,7 +610,7 @@ If you need to run the bridge yourself — for network-isolated environments or 
 ```
 
 <Warning>
-The local package exposes a different, smaller tool set with different tool names (`run_agent`, `run_swarms`, and so on) than the hosted server documented above. Code written against one will not run unchanged against the other. The hosted server at `api.swarms.world` is the recommended path.
+The local package exposes its own, smaller tool set, whose names and arguments differ from the hosted server documented above (for example `run_swarms`). Code written against one will not run unchanged against the other. The hosted server at `api.swarms.world` is the recommended path.
 </Warning>
 
 ## Resources
@@ -648,7 +618,7 @@ The local package exposes a different, smaller tool set with different tool name
 | Resource | Link |
 |----------|------|
 | **MCP Server URL** | `https://api.swarms.world/mcp` |
-| **Get an API key** | [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys) |
+| **Get an API key** | [cloud.swarms.world/api-keys](https://cloud.swarms.world/api-keys) |
 | **API Reference** | [docs.swarms.ai/api-reference](https://docs.swarms.ai/api-reference) |
 | **Docs MCP Server** | [Docs MCP and LLMs txt](/docs/documentation/clients/swarms-docs-mcp) |
 | **Model Context Protocol** | [modelcontextprotocol.io](https://modelcontextprotocol.io) |

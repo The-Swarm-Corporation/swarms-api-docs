@@ -185,13 +185,12 @@ The response includes detailed usage metrics. For example, a `claude-sonnet-5` a
     "total_tokens": 450,
     "image_count": 1,
     "img_cost": 0.02,
-    "flash_sale_applied": false,
     "total_cost": 0.023795
   }
 }
 ```
 
-`image_count` is the number of images in the request, counted across `img` and `imgs`, and `img_cost` is $0.02 per image. `total_cost` is the token cost, priced at the agent's own model plus the 15% service fee, plus `img_cost`, plus the flat `auto_search` fee when `auto_search` is in `tools_enabled`. The token counts and cost include any [`handoffs`](#agentspec-object) agents, each priced at its own model. `flash_sale_applied` is `true` only when a flash sale discount priced the tokens. See the [Pricing](/docs/documentation/resources/pricing) page for per-model prices and flat fees.
+`image_count` is the number of images in the request, counted across `img` and `imgs`, and `img_cost` is $0.02 per image. `total_cost` is the token cost, priced at the agent's own model plus the 15% service fee, plus `img_cost`, plus the flat `auto_search` fee when `auto_search` is in `tools_enabled`. The token counts and cost include any [`handoffs`](#agentspec-object) agents, each priced at its own model. See the [Pricing](/docs/documentation/resources/pricing) page for per-model prices and flat fees.
 
 ## Streaming
 
@@ -1174,7 +1173,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 Process multiple agent completions simultaneously using the batch endpoint. This is useful for parallel processing of multiple tasks or running the same task with different configurations.
 
 <Note>
-**Premium Tier Required**: The `/v1/agent/batch/completions` endpoint is available only on Pro, Ultra, and Premium plans. [Upgrade your account](https://swarms.world/platform/account) to access batch processing capabilities.
+**Premium Tier Required**: The `/v1/agent/batch/completions` endpoint is available only on Pro, Ultra, and Premium plans. [Upgrade your account](https://cloud.swarms.world/settings) to access batch processing capabilities.
 </Note>
 
 For processing multiple agents simultaneously, use the batch endpoint:
@@ -1491,7 +1490,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Support and Resources
 
-- **API Keys**: [https://swarms.world/platform/api-keys](https://swarms.world/platform/api-keys)
+- **API Keys**: [https://cloud.swarms.world/api-keys](https://cloud.swarms.world/api-keys)
 - **Technical Support**: [https://cal.com/swarms/swarms-technical-support](https://cal.com/swarms/swarms-technical-support)
 - **Community**: [Discord](https://discord.gg/EamjgSaEQf)
 

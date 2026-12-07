@@ -63,7 +63,7 @@ curl -H "x-api-key: $SWARMS_API_KEY" \
 ```
 
 <Note>
-The `upgrade_url` returned by this endpoint (`https://cloud.swarms.world/settings`) differs from the `upgrade_url` in a 403 premium-required error body (`https://swarms.world/platform/account`). Both point to account/billing settings; use whichever your integration already reads.
+The `upgrade_url` returned by this endpoint (`https://cloud.swarms.world/settings`) differs from the `upgrade_url` in a 403 premium-required error body (`https://cloud.swarms.world/settings`). Both point to account/billing settings; use whichever your integration already reads.
 </Note>
 
 ### Why These Endpoints Require Premium Access
@@ -85,9 +85,9 @@ Free tier users attempting to access these endpoints will receive a **403 Forbid
   "error": {
     "type": "premium_access_required",
     "message": "Premium subscription required",
-    "detail": "Access to Batch Agent Completions requires a premium subscription. This feature allows you to process multiple agent tasks concurrently in a single request. Your current account is on the free tier, which does not include access to premium features. To unlock this and other premium capabilities, please upgrade your account at https://swarms.world/platform/account. Premium subscriptions provide access to high-throughput batch processing, concurrent execution, advanced reasoning agents, and enterprise-scale workflow orchestration.",
+    "detail": "Access to Batch Agent Completions requires a premium subscription. This feature allows you to process multiple agent tasks concurrently in a single request. Your current account is on the free tier, which does not include access to premium features. To unlock this and other premium capabilities, please upgrade your account at https://cloud.swarms.world/settings. Premium subscriptions provide access to high-throughput batch processing, concurrent execution, advanced reasoning agents, and enterprise-scale workflow orchestration.",
     "status_code": 403,
-    "upgrade_url": "https://swarms.world/platform/account",
+    "upgrade_url": "https://cloud.swarms.world/settings",
     "documentation": "https://docs.swarms.ai/docs/documentation/resources/pricing"
   }
 }

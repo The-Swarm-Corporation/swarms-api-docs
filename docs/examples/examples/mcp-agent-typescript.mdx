@@ -18,7 +18,7 @@ A command-line tool you can run as `npm start "your question here"` that:
 You can call `https://api.swarms.world/v1/agent/completions` with `fetch` and it works. MCP earns its place when the same client also needs to *discover* what is available, or when the client is itself an agent choosing tools at runtime. Over MCP you get a typed tool list, a uniform result envelope, and one transport that any other MCP-aware program can reuse. The credential also lives on the transport rather than in your request bodies, so it never travels as a tool argument.
 
 <Note>
-**No installation required.** The Swarms MCP server is hosted at `https://api.swarms.world/mcp`. You need an API key from the [API Keys page](https://swarms.world/platform/api-keys) and nothing else.
+**No installation required.** The Swarms MCP server is hosted at `https://api.swarms.world/mcp`. You need an API key from the [API Keys page](https://cloud.swarms.world/api-keys) and nothing else.
 </Note>
 
 ## Step 1: Create the Project
@@ -343,7 +343,7 @@ npm start "Explain the CAP theorem in three bullets."
 | Message about supplying `x-api-key` | Key missing from the transport headers | Set it in `requestInit.headers`, not in `arguments` |
 | Upstream `422` in the error text | `agent_config` field name or type is wrong | Compare against `inputSchema` from `listTools` |
 | Request hangs then fails | Default timeout too short for the run | Pass `{ timeout: 300_000 }` |
-| `403` on batch tools | Batch endpoints are premium-only | [Upgrade your account](https://swarms.world/platform/account) |
+| `403` on batch tools | Batch endpoints are premium-only | [Upgrade your account](https://cloud.swarms.world/settings) |
 
 ## Next Steps
 

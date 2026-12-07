@@ -345,7 +345,7 @@ if not in_discount_window():
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `discount_active: false` on every run, even inside the window | The account is on the free tier; the discount is for paid members only | Upgrade to a paid plan (tier `pro`, `premium` or `ultra`, or an active subscription) at [swarms.world/platform/account](https://swarms.world/platform/account) |
+| `discount_active: false` on every run, even inside the window | The account is on the free tier; the discount is for paid members only | Upgrade to a paid plan (tier `pro`, `premium` or `ultra`, or an active subscription) at [cloud.swarms.world/settings](https://cloud.swarms.world/settings) |
 | `discount_active: false` on a job you scheduled overnight | Scheduler ran in UTC/local-server-time, not Pacific | Set `CRON_TZ=America/Los_Angeles` or convert in your DAG |
 | Discount lands on some runs in the batch but not others | Long-running job crossed the 6 AM boundary | Start earlier; cap batch size so all runs finish before 5 AM PT |
 | Discount applied but bill barely changed | Agent fee dominates (heavy-swarm pattern with many agents) | Token costs are 50% off; the `$0.01 * num_agents` fee is not. Prune agents per the [Cost Optimization Playbook](/docs/guides/guides/cost-optimization-playbook) |

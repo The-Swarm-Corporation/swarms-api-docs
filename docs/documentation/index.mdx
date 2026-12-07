@@ -41,7 +41,7 @@ Enterprise-grade security, governance, and reliability.
 ### Essential Setup
 
 <Columns cols={3}>
-<Card title="API Key Setup" href="https://swarms.world/platform/api-keys" cta="Get your key">
+<Card title="API Key Setup" href="https://cloud.swarms.world/api-keys" cta="Get your key">
 Create your API key and configure authentication.
 </Card>
 <Card title="Quickstart" href="/docs/documentation/getting-started/quickstart">
@@ -123,8 +123,8 @@ Base URL: `https://api.swarms.world`. All endpoints except `/` and `/health` req
 | POST | `/v1/swarm/completions` | No | Multi-agent swarm completion |
 | POST | `/v1/swarm/batch/completions` | Yes | Batch swarm completions |
 | POST | `/v1/chat/completions` | No | OpenAI-compatible chat completions |
-| POST | `/v1/responses` | No | OpenAI Responses API-compatible (non-streaming, text only) |
-| POST | `/v1/messages` | No | Anthropic Messages API-compatible (non-streaming, text only) |
+| POST | `/v1/responses` | No | OpenAI Responses API-compatible (text only, streaming supported) |
+| POST | `/v1/messages` | No | Anthropic Messages API-compatible (text only, streaming supported) |
 | GET | `/v1/models` | No | OpenAI-compatible model list |
 | GET | `/v1/models/available` | No | Available models with their price per 1M tokens |
 | GET | `/v1/models/pricing` | No | Price per 1M tokens for one model (`?model_name=...`) |
@@ -138,10 +138,16 @@ Base URL: `https://api.swarms.world`. All endpoints except `/` and `/health` req
 | GET | `/v1/agents/list` | No | List your saved agent configurations |
 | GET | `/v1/rate/limits` | No | Current rate limit status and usage |
 | GET | `/v1/tools/available` | No | List built-in tools (`auto_search`, `web_scraper`) |
-| GET | `/v1/usage/costs` | No | Flat fees, fallback token rates, night-time discount and flash sale settings |
+| GET | `/v1/usage/costs` | No | Flat fees, fallback token rates and the night-time discount |
 | POST | `/v1/batched-grid-workflow/completions` | Yes | Batched grid workflow (agent *i* runs task *i*, in parallel) |
 | POST | `/v1/graph-workflow/completions` | Yes | Directed-graph multi-agent workflow |
 | POST | `/v1/auto-agent-builder/completions` | No | Generate an agent roster for a task (does not execute it) |
+| POST | `/v1/decision/completions` | No | Decision model completion: probabilities, scores and choices for questions about a text |
+| POST | `/v1/systemone` | No | The same decision models in the TypeSafe SDK's request and response format |
+| GET | `/v1/decision/models` | No | Decision models and their prices |
+| GET | `/v1/job/{job_id}` | No | Fetch a stored completion by its `job_id` |
+| GET | `/v1/swarm/logs` | No | Deprecated path for `/v1/account/logs` |
+| GET | `/v1/metrics/summary` | No | Deprecated path for `/v1/account/metrics/summary` |
 
 ## Resources & Support
 

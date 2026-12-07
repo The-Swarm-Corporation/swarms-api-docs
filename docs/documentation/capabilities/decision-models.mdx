@@ -26,7 +26,7 @@ A request costs a few hundredths of a cent, so you can put a decision model in f
 
 ### Authentication
 
-Send your API key as `x-api-key: <key>` or `Authorization: Bearer <key>`. A missing, unknown, revoked or malformed key returns `401`. Get a key at [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys).
+Send your API key as `x-api-key: <key>` or `Authorization: Bearer <key>`. A missing, unknown, revoked or malformed key returns `401`. Get a key at [cloud.swarms.world/api-keys](https://cloud.swarms.world/api-keys).
 
 ## Request
 
@@ -178,7 +178,7 @@ The TypeSafe SDKs list models with `GET /v1/models` and send an `X-TypeSafe-SDK`
 | `input_cost_per_1m`, `output_cost_per_1m` | Price in USD per 1M tokens, including the 15% service fee |
 | `release_date` | Always an empty string; kept for TypeSafe SDK compatibility |
 
-On 2026-11-03 the TypeSafe models were `jev-latest`, `jev-preview` and the pinned `jev-1.13.0`, each at \$0.0483 per 1M input tokens with output tokens free. Read prices from the endpoint rather than copying them into code, because the list changes as versions ship.
+On 2026-12-07 the list had five models: the TypeSafe models `jev-latest`, `jev-preview` and the pinned `jev-1.13.0`, each at \$0.0483 per 1M input tokens, plus `gpt-6-luna` (OpenAI) and `gemini-decision-1` (Google), each at \$0.115 per 1M input tokens. Output tokens were free on all five. Read prices from the endpoint rather than copying them into code, because the list changes as versions ship.
 
 - `jev-latest` is an alias. The `model` field of every response shows the version that answered, which can be newer than the pinned versions in the list. Pin a listed version when answers must stay comparable over time.
 - A name that isn't in the list returns `400` (`Unknown model`).

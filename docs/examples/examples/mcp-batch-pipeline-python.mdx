@@ -14,7 +14,7 @@ A pipeline that takes a list of support tickets and returns a triage decision fo
 - Accounting for cost per record, not per run
 
 <Warning>
-**Batch endpoints are premium-only.** `/v1/agent/batch/completions` is restricted to Pro, Ultra, and Premium subscribers, and a free-tier key gets a `403`. [Upgrade your account](https://swarms.world/platform/account) to run this tutorial.
+**Batch endpoints are premium-only.** `/v1/agent/batch/completions` is restricted to Pro, Ultra, and Premium subscribers, and a free-tier key gets a `403`. [Upgrade your account](https://cloud.swarms.world/settings) to run this tutorial.
 </Warning>
 
 ## Why Batch Instead of a Loop
@@ -443,7 +443,7 @@ Validate on a small sample first. Run 100 records, read the output by hand, and 
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| Upstream `403` | Batch endpoints are premium-only | [Upgrade your account](https://swarms.world/platform/account) |
+| Upstream `403` | Batch endpoints are premium-only | [Upgrade your account](https://cloud.swarms.world/settings) |
 | Upstream `422` mentioning list length | Chunk larger than 50 | Keep `BATCH_LIMIT` at 50 |
 | `429` on some chunks | `CONCURRENCY` too high for your tier | Lower it; retry just the failed chunks |
 | `ReadTimeout` | Default `httpx` timeout too short | Pass `timeout=600` to `AsyncClient` |
