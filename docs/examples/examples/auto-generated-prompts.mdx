@@ -1,0 +1,106 @@
+---
+title: "Auto-Generated System Prompts"
+description: "Let an agent write its own system prompt from its name and description with auto_generate_prompt"
+---
+
+## Let the Agent Write Its Own System Prompt
+
+Writing a good system prompt takes time. With `auto_generate_prompt: true`, the agent writes one for itself before it starts on the task.
+
+### What This Example Shows
+
+- Generating a system prompt from an agent's name and description
+- What the extra step costs, and when to use it
+
+### How It Works
+
+1. Before the run, the agent makes one extra call to its own model. It sends its `agent_name`, `description` and `system_prompt` (if you set one) and asks the model to write a full system prompt from them. If none of those are set, it uses the task.
+2. The generated prompt replaces `system_prompt` for this run.
+3. The agent then runs the task as usual.
+
+- **The extra call is billed.** Its tokens are added to the run's `usage`, so expect noticeably more input tokens than the same agent without it.
+- **The generated prompt is not returned.** The response holds the agent's answer, not the prompt it wrote.
+- **It happens on every request.** The prompt is not saved, so each request generates a new one.
+
+### Step 1: Setup
+
+```python
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+```
+
+### Step 2: Describe the Agent, Skip the Prompt
+
+Give the agent a clear name and description; they are what the prompt is written from.
+
+```python
+payload = {
+    "agent_config": {
+        "agent_name": "Kids-Science-Explainer",
+        "description": "Explains science to children aged 8 to 10 with everyday examples and no jargon",
+        "model_name": "gpt-5.4-mini",
+        "auto_generate_prompt": True,
+        "max_loops": 1,
+        "max_tokens": 400,
+    },
+    "task": "Why is the sky blue?",
+}
+
+response = requests.post(
+    f"{API_BASE_URL}/v1/agent/completions",
+    headers=headers,
+    json=payload,
+    timeout=180,
+)
+response.raise_for_status()
+result = response.json()
+
+print(result["outputs"][-1]["content"])
+print("Input tokens:", result["usage"]["input_tokens"])
+```
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/agent/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_config": {
+      "agent_name": "Kids-Science-Explainer",
+      "description": "Explains science to children aged 8 to 10 with everyday examples and no jargon",
+      "model_name": "gpt-5.4-mini",
+      "auto_generate_prompt": true,
+      "max_loops": 1,
+      "max_tokens": 400
+    },
+    "task": "Why is the sky blue?"
+  }'
+```
+
+### When to Use It
+
+- **Good for** prototyping a new agent, or for agents built from user input where you have a name and description but no prompt.
+- **Not for** production agents you run often. Generating the prompt on every request costs tokens and makes answers vary more between runs. Once you have a prompt you like, set it in `system_prompt` and turn this off.
+
+In a swarm, `auto_generate_prompt` is set per agent, like any other agent field.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Auto Agent Builder" icon="wand-magic-sparkles" href="/docs/documentation/multi-agent/auto_agent_builder">
+    Generate whole agent configurations from a task
+  </Card>
+  <Card title="Agent Completions" icon="robot" href="/docs/documentation/capabilities/agent">
+    Every field an agent accepts
+  </Card>
+</CardGroup>

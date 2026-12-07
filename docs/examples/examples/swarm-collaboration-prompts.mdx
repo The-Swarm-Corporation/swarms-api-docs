@@ -1,0 +1,119 @@
+---
+title: "Swarm Collaboration Prompts"
+description: "Tell each agent in a swarm who its teammates are and how to collaborate with multi_agent_collab_prompt and list_all_agents"
+---
+
+## Make Agents Aware of Their Team
+
+By default, each agent in a swarm sees only its own system prompt and the work passed to it. Two swarm-level fields add context about the team:
+
+| Field | Default | What it adds to every agent |
+|---|---|---|
+| `list_all_agents` | `false` | The swarm's name and description, and the name and description of every agent in it, so each agent knows who else is working on the task |
+| `multi_agent_collab_prompt` | `false` | The framework's collaboration prompt, which tells each agent to restate its task in its own words, share its intermediate steps and ask another agent to check its work |
+
+Both are added as an extra system message for each agent.
+
+<Note>
+These fields take effect only for `SequentialWorkflow` and `AgentRearrange`. Every other swarm type accepts them and ignores them.
+</Note>
+
+### What This Example Shows
+
+- Running the same `SequentialWorkflow` with and without collaboration context
+- What the extra context costs
+
+### Step 1: Setup
+
+```python
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+
+
+def run_swarm(payload: dict) -> dict:
+    """Run a swarm and return the parsed response."""
+    response = requests.post(
+        f"{API_BASE_URL}/v1/swarm/completions",
+        headers=headers,
+        json=payload,
+        timeout=300,
+    )
+    response.raise_for_status()
+    return response.json()
+```
+
+### Step 2: A Swarm That Knows Its Team
+
+```python
+payload = {
+    "name": "Honeybee Brief",
+    "description": "Researches a topic, then summarizes it",
+    "swarm_type": "SequentialWorkflow",
+    "max_loops": 1,
+    "task": "Topic: honeybees",
+    "list_all_agents": True,
+    "multi_agent_collab_prompt": True,
+    "agents": [
+        {
+            "agent_name": "Researcher",
+            "description": "Finds facts about the topic",
+            "system_prompt": "List three facts about the topic.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 300,
+        },
+        {
+            "agent_name": "Writer",
+            "description": "Turns the facts into a short summary",
+            "system_prompt": "Write a two-sentence summary of the facts you are given.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 300,
+        },
+    ],
+}
+
+result = run_swarm(payload)
+for message in result["output"]:
+    print(f"{message['role']}: {message['content']}\n")
+print("Input tokens:", result["usage"]["input_tokens"])
+```
+
+With the roster in its context, the Writer can refer to the Researcher by name and build on its work, for example "Building on the Researcher's facts, ...".
+
+### Step 3: Compare the Cost
+
+Run the same payload with both fields off:
+
+```python
+baseline = run_swarm({**payload, "list_all_agents": False, "multi_agent_collab_prompt": False})
+print("Input tokens without:", baseline["usage"]["input_tokens"])
+```
+
+The collaboration prompt is several hundred tokens long and is sent to every agent, so input tokens rise noticeably: in a two-agent test they went from about 120 to about 900. The per-agent fee does not change.
+
+### When to Use Them
+
+- **`list_all_agents`** helps when agents should hand work to each other deliberately, for example in an `AgentRearrange` flow where an agent should know who reviews its output.
+- **`multi_agent_collab_prompt`** helps when you want agents to show their reasoning and check each other's work, at the cost of longer outputs and more input tokens.
+- Leave both off for simple pipelines where each agent just transforms the previous output.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Sequential Workflow" icon="arrow-right" href="/docs/examples/examples/sequential-workflow">
+    Agents that run one after another
+  </Card>
+  <Card title="Agent Rearrange" icon="shuffle" href="/docs/examples/examples/agent-rearrange">
+    Custom flows that mix sequential and parallel steps
+  </Card>
+</CardGroup>

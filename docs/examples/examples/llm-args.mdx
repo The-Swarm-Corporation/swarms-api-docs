@@ -1,0 +1,139 @@
+---
+title: "Provider Options with llm_args"
+description: "Pass sampling options such as stop sequences, a seed, penalties and JSON mode to an agent's model with llm_args"
+---
+
+## Fine-Tune How the Model Samples
+
+`llm_args` passes extra sampling options straight to an agent's model. Use it for the options that have no agent field of their own.
+
+| Key | What it does |
+|---|---|
+| `stop` | A list of strings; the model stops writing when it produces one |
+| `seed` | An integer that makes sampling more repeatable across runs |
+| `frequency_penalty` | Discourages repeating the same tokens (typically -2.0 to 2.0) |
+| `presence_penalty` | Encourages new topics over ones already mentioned (typically -2.0 to 2.0) |
+| `logit_bias` | Raises or lowers the odds of specific token IDs |
+| `top_k` | Samples only from the k most likely tokens |
+| `top_p` | Nucleus sampling; the same as the agent's own `top_p` field |
+| `response_format` | Asks for structured output, for example `{"type": "json_object"}` for JSON mode |
+
+Only these eight keys are accepted. Any other key returns `422` and names the accepted keys. That includes `temperature` and `max_tokens`, which are agent fields of their own, and any key that would change where the request goes, such as an API key or base URL.
+
+### What This Example Shows
+
+- Stop sequences, a seed and a frequency penalty on one agent
+- JSON mode with `response_format`
+- Which providers accept which keys
+
+### Step 1: Setup
+
+```python
+import json
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+
+
+def run_agent(agent_config: dict, task: str) -> dict:
+    """Run one agent and return the parsed response."""
+    response = requests.post(
+        f"{API_BASE_URL}/v1/agent/completions",
+        headers=headers,
+        json={"agent_config": agent_config, "task": task},
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+```
+
+### Step 2: Stop Sequences, a Seed and a Penalty
+
+```python
+result = run_agent(
+    {
+        "agent_name": "Counter",
+        "model_name": "gpt-4.1",
+        "max_loops": 1,
+        "max_tokens": 100,
+        "llm_args": {
+            "stop": ["4"],
+            "seed": 7,
+            "frequency_penalty": 0.3,
+        },
+    },
+    "Count from 1 to 6, separated by commas.",
+)
+
+print(result["outputs"][-1]["content"])  # "1, 2, 3, " - the model stopped at "4"
+```
+
+### Step 3: JSON Mode
+
+`response_format` with `{"type": "json_object"}` makes the model return a single JSON object. Ask for JSON in the task as well, so the model knows which keys you want.
+
+```python
+result = run_agent(
+    {
+        "agent_name": "Extractor",
+        "model_name": "gpt-5.4-mini",
+        "max_loops": 1,
+        "max_tokens": 200,
+        "llm_args": {"response_format": {"type": "json_object"}},
+    },
+    "Return a JSON object with the keys city and country for the Eiffel Tower.",
+)
+
+data = json.loads(result["outputs"][-1]["content"])
+print(data)  # {"city": "Paris", "country": "France"}
+```
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/agent/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_config": {
+      "agent_name": "Extractor",
+      "model_name": "gpt-5.4-mini",
+      "max_loops": 1,
+      "max_tokens": 200,
+      "llm_args": {"response_format": {"type": "json_object"}}
+    },
+    "task": "Return a JSON object with the keys city and country for the Eiffel Tower."
+  }'
+```
+
+### Provider Support Varies
+
+The API checks that each key is on the list above, but the model provider decides whether it supports it. A key the provider rejects fails the request with the provider's error message. Some examples:
+
+| Model | Works | Rejected by the provider |
+|---|---|---|
+| `gpt-4.1` | `stop`, `seed`, `frequency_penalty` | |
+| `gpt-5.4-mini` | `seed`, `response_format` | `stop` |
+| `claude-sonnet-5` | `stop`, `top_k` | |
+| `gemini-3.5-flash` | `stop`, `top_k`, `response_format` | `seed`, `presence_penalty` |
+
+Test a new combination with a small `max_tokens` before relying on it. In a swarm, `llm_args` is set per agent, like any other agent field.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Structured Outputs" icon="brackets-curly" href="/docs/examples/examples/structured-outputs">
+    Enforce a full JSON schema on an agent's answer
+  </Card>
+  <Card title="Agent Completions" icon="robot" href="/docs/documentation/capabilities/agent">
+    Every field an agent accepts
+  </Card>
+</CardGroup>

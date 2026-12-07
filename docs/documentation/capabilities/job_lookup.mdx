@@ -76,7 +76,7 @@ These return no id this endpoint can find, so a lookup returns 404:
 - `/v1/swarm/batch/completions`
 
 <Warning>
-A `stream: true` run is stored as a summary, not as the events you received. A streamed agent completion stores `job_id`, `agent_name`, the assembled `output`, `output_length`, `usage` and `stream: true`. A streamed swarm completion stores `job_id`, `status`, `swarm_name`, `usage`, `execution_time` and `timestamp`, but not the swarm's output, so a lookup cannot recover it.
+A `stream: true` run is stored as a summary, not as the events you received. A streamed agent completion stores `job_id`, `agent_name`, the assembled `output`, `output_length`, `usage` and `stream: true`. A streamed swarm completion stores `job_id`, `status`, `swarm_name`, the swarm's `output`, `usage`, `execution_time` and `timestamp`. For a swarm type that streams tokens, `output` maps each agent's name to its full answer; for one that runs first and then sends, it is the same output a non-streamed run returns.
 </Warning>
 
 ## Who Can Fetch a Job

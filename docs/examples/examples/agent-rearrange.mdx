@@ -1,0 +1,154 @@
+---
+title: "Agent Rearrange Example"
+description: "Define your own agent flow with rearrange_flow, mixing sequential and parallel steps"
+---
+
+## Research Review with a Custom Flow
+
+`AgentRearrange` runs your agents in an order you write yourself. `->` means "then" and `,` means "at the same time", so one string describes a pipeline with parallel steps in it.
+
+### What This Example Shows
+
+- Writing a `rearrange_flow` with sequential and parallel steps
+- Running it through `/v1/swarm/completions`
+- The errors you get for a bad flow
+
+### How the Flow Works
+
+```
+Researcher -> Skeptic, Editor
+```
+
+1. `Researcher` runs first on the task.
+2. `Skeptic` and `Editor` then run at the same time, each with the Researcher's output.
+
+```mermaid
+flowchart LR
+    T[Task] --> R[Researcher]
+    R --> S[Skeptic]
+    R --> E[Editor]
+```
+
+Rules for `rearrange_flow`:
+
+- **Every name must match an `agent_name`** in `agents` exactly. An unknown name returns `400` listing the names that matched no agent.
+- **It is required.** An `AgentRearrange` request without it returns `400`.
+- **A name can appear more than once.** Each appearance runs that agent again, for example `Writer -> Reviewer -> Writer`.
+- **There is a cap.** The flow can name at most 2,000 agent runs per loop, counting repeats; a longer flow returns `422`.
+- **Agent names must be unique** in `agents`, since the flow refers to agents by name; duplicates return `422`.
+
+### Step 1: Setup
+
+```python
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+```
+
+### Step 2: Define the Agents and the Flow
+
+```python
+payload = {
+    "name": "Research Review",
+    "description": "Research a topic, then challenge and edit it in parallel",
+    "swarm_type": "AgentRearrange",
+    "rearrange_flow": "Researcher -> Skeptic, Editor",
+    "max_loops": 1,
+    "task": "Topic: the health effects of intermittent fasting",
+    "agents": [
+        {
+            "agent_name": "Researcher",
+            "description": "Gathers the main findings",
+            "system_prompt": "List the four most important findings on the topic, each in one sentence.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 400,
+        },
+        {
+            "agent_name": "Skeptic",
+            "description": "Challenges weak claims",
+            "system_prompt": "For each finding above, say whether the evidence is strong, mixed or weak, in one line each.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 400,
+        },
+        {
+            "agent_name": "Editor",
+            "description": "Writes the reader-facing summary",
+            "system_prompt": "Write a three-sentence summary of the findings for a general reader.",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": 1,
+            "max_tokens": 400,
+        },
+    ],
+}
+```
+
+### Step 3: Run It
+
+```python
+response = requests.post(
+    f"{API_BASE_URL}/v1/swarm/completions",
+    headers=headers,
+    json=payload,
+    timeout=300,
+)
+response.raise_for_status()
+result = response.json()
+
+for message in result["output"]:
+    print(f"--- {message['role']} ---\n{message['content']}\n")
+
+print("Cost:", result["usage"]["total_cost"])
+```
+
+`output` holds one entry per agent run, in the order they ran. The per-agent fee applies to each agent in `agents`.
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/swarm/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Research Review",
+    "swarm_type": "AgentRearrange",
+    "rearrange_flow": "Researcher -> Skeptic, Editor",
+    "max_loops": 1,
+    "task": "Topic: the health effects of intermittent fasting",
+    "agents": [
+      {"agent_name": "Researcher", "system_prompt": "List the four most important findings on the topic, each in one sentence.", "model_name": "gpt-5.4-mini", "max_loops": 1},
+      {"agent_name": "Skeptic", "system_prompt": "For each finding above, say whether the evidence is strong, mixed or weak.", "model_name": "gpt-5.4-mini", "max_loops": 1},
+      {"agent_name": "Editor", "system_prompt": "Write a three-sentence summary of the findings for a general reader.", "model_name": "gpt-5.4-mini", "max_loops": 1}
+    ]
+  }'
+```
+
+### Other Flows to Try
+
+| Flow | What it does |
+|---|---|
+| `Drafter -> Reviewer -> Drafter` | A draft, a review, then a revision by the same agent |
+| `Analyst-A, Analyst-B, Analyst-C -> Judge` | Three analyses in parallel, then one agent compares them |
+| `Planner -> Coder, Tester -> Reviewer` | A plan, parallel build and test, then a final review |
+
+`AgentRearrange` also streams token by token with `"stream": true`; see [Swarm Streaming](/docs/examples/examples/swarm-streaming).
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Agent Rearrange Reference" icon="book" href="/docs/documentation/multi-agent/agent_rearrange">
+    Full reference for the AgentRearrange swarm type
+  </Card>
+  <Card title="Swarm Collaboration Prompts" icon="users" href="/docs/examples/examples/swarm-collaboration-prompts">
+    Tell each agent who its teammates are
+  </Card>
+</CardGroup>

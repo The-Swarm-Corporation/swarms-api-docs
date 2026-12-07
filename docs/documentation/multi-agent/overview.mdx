@@ -63,8 +63,8 @@ Each agent in the `agents` array can be configured with the following parameters
 | `system_prompt` | `string` | No | - | The initial instruction or context provided to the agent, guiding its behavior and responses during execution. |
 | `marketplace_prompt_id` | `string` | No | - | The ID of a prompt from the Swarms marketplace to use as the system prompt. If provided, the prompt will be automatically retrieved from the marketplace. |
 | `model_name` | `string` | No | `"claude-sonnet-5"` | The name of the AI model that the agent will utilize for processing tasks and generating outputs. Examples: `gpt-5.4`, `claude-sonnet-5`, `openrouter/moonshotai/kimi-k3`. An unknown model returns a `404`. |
-| `fallback_models` | `array[string]` | No | - | An ordered list of models to try if the primary model errors: the request is retried with the next model on failure. If set while `model_name` is omitted, the first entry becomes the primary model. |
-| `fallback_model_name` | `string` | No | - | A single fallback model to try if the primary model fails, tried after any `fallback_models`. |
+| `fallback_models` | `array[string]` | No | - | An ordered list of models to try if the primary model errors: the request is retried with the next model on failure. `model_name` always runs first; if omitted it defaults to `claude-sonnet-5`. See [Fallback Models](/docs/examples/examples/fallback-models). |
+| `fallback_model_name` | `string` | No | - | A single fallback model to try if the primary model fails. Ignored when `fallback_models` is set. |
 | `auto_generate_prompt` | `boolean` | No | `false` | A flag indicating whether the agent should automatically create prompts based on the task requirements. |
 | `max_tokens` | `integer` | No | `16000` | The maximum number of tokens that the agent is allowed to generate in its responses, limiting output length. Values below 1 are rejected with a 422 validation error. |
 | `temperature` | `number` | No | - | A parameter that controls the randomness of the agent's output; lower values result in more deterministic responses. If omitted, no temperature is sent to the model and the provider's own default applies. |

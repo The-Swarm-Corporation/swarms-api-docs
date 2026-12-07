@@ -116,8 +116,8 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 | `system_prompt` | `string \| null` | — | Initial instruction guiding the agent's behavior |
 | `marketplace_prompt_id` | `string \| null` | — | ID of a [marketplace prompt](/docs/marketplace/prompts-api) to use as the system prompt, retrieved automatically |
 | `model_name` | `string \| null` | `"claude-sonnet-5"` | The model the agent uses. For example `gpt-5.4`, `claude-sonnet-5`, `openrouter/moonshotai/kimi-k3`. An unknown model returns a `404` |
-| `fallback_models` | `array[string] \| null` | — | Ordered list of models to retry on failure. If set while `model_name` is omitted, the first entry becomes the primary model |
-| `fallback_model_name` | `string \| null` | — | A single fallback model, tried **after** any `fallback_models` |
+| `fallback_models` | `array[string] \| null` | — | Ordered list of models to try, in order, after `model_name` fails. `model_name` always runs first; if omitted it defaults to `claude-sonnet-5`. See [Fallback Models](/docs/examples/examples/fallback-models). |
+| `fallback_model_name` | `string \| null` | — | A single fallback model, tried after `model_name` fails. Ignored when `fallback_models` is set |
 | `role` | `string \| null` | `"worker"` | The agent's designated role, which influences behavior and interaction |
 
 ### Generation Controls

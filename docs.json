@@ -133,6 +133,7 @@
               "docs/documentation/resources/premium-endpoints",
               "docs/documentation/resources/priority-processing",
               "docs/documentation/resources/global-availability",
+              "docs/documentation/resources/blocked-requests",
               "docs/documentation/resources/community",
               "docs/documentation/resources/technical-support",
               "docs/documentation/resources/referral",
@@ -258,6 +259,10 @@
               "docs/examples/examples/agent-handoffs",
               "docs/examples/examples/sub-agent-delegation",
               "docs/examples/examples/fallback-models",
+              "docs/examples/examples/extended-thinking",
+              "docs/examples/examples/llm-args",
+              "docs/examples/examples/dynamic-temperature",
+              "docs/examples/examples/auto-generated-prompts",
               "docs/examples/examples/claude-opus-4-8",
               "docs/examples/examples/claude-fable-5",
               "docs/examples/examples/reasoning-agents-tutorial",
@@ -297,7 +302,10 @@
               "docs/examples/examples/tools-in-swarms",
               "docs/examples/examples/swarm-streaming",
               "docs/examples/examples/graph-workflow-edge-formats",
-              "docs/examples/examples/graph-workflow-metadata"
+              "docs/examples/examples/graph-workflow-metadata",
+              "docs/examples/examples/agent-rearrange",
+              "docs/examples/examples/planner-worker-swarm",
+              "docs/examples/examples/swarm-collaboration-prompts"
             ]
           },
           {

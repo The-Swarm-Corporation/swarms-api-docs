@@ -1,0 +1,141 @@
+---
+title: "Extended Thinking and Reasoning Effort"
+description: "Let an agent think before it answers with reasoning_effort, reasoning_enabled and thinking_tokens, and know which models use them"
+---
+
+## Give an Agent Time to Think
+
+Reasoning models can spend extra tokens working through a problem before they write the answer. Three agent fields control this:
+
+| Field | Type | What it does |
+|---|---|---|
+| `reasoning_effort` | string | How hard the model reasons: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `ultra` or `max`. Any other value returns `422`. |
+| `reasoning_enabled` | boolean | Turns on extended thinking with a fixed budget, used together with `thinking_tokens` |
+| `thinking_tokens` | integer | The thinking budget in tokens when `reasoning_enabled` is `true` |
+
+### What This Example Shows
+
+- Setting `reasoning_effort` on an OpenAI or Gemini model
+- Giving a Claude 4 model a thinking budget with `reasoning_enabled` and `thinking_tokens`
+- Which models use these fields, and how thinking is billed
+
+### Which Models Use Them
+
+| Models | Use | Notes |
+|---|---|---|
+| OpenAI reasoning models, such as `gpt-5.5` and `gpt-5.4-mini` | `reasoning_effort` | |
+| Gemini models, such as `gemini-3.5-flash` | `reasoning_effort` | |
+| Claude 4 models, such as `claude-sonnet-4-6` | `reasoning_enabled` with `thinking_tokens`, or `reasoning_effort` | While thinking, `temperature` is set to 1 and `top_p` is dropped, as Anthropic requires, and `max_tokens` is raised when it is too small for the thinking budget |
+| Claude 5 models (`claude-sonnet-5`, `claude-opus-5`, `claude-fable-5` and their versions) | None | All three fields are ignored, and the agent runs without extended thinking. The request still succeeds. |
+
+### Step 1: Setup
+
+```python
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+
+
+def run_agent(agent_config: dict, task: str) -> dict:
+    """Run one agent and return the parsed response."""
+    response = requests.post(
+        f"{API_BASE_URL}/v1/agent/completions",
+        headers=headers,
+        json={"agent_config": agent_config, "task": task},
+        timeout=300,
+    )
+    response.raise_for_status()
+    return response.json()
+```
+
+### Step 2: Set the Reasoning Effort
+
+Raise `reasoning_effort` for problems with several steps, and leave room in `max_tokens` for the thinking as well as the answer.
+
+```python
+result = run_agent(
+    {
+        "agent_name": "Logic-Solver",
+        "system_prompt": "Solve the problem. Give the final answer and a one-line justification.",
+        "model_name": "gpt-5.5",
+        "reasoning_effort": "medium",
+        "max_loops": 1,
+        "max_tokens": 4000,
+    },
+    "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
+)
+
+print(result["outputs"][-1]["content"])
+print(result["usage"])
+```
+
+### Step 3: Give Claude 4 a Thinking Budget
+
+On Claude 4 models, `reasoning_enabled` with `thinking_tokens` sets an exact thinking budget:
+
+```python
+result = run_agent(
+    {
+        "agent_name": "Careful-Analyst",
+        "system_prompt": "Think the problem through, then answer in two sentences.",
+        "model_name": "claude-sonnet-4-6",
+        "reasoning_enabled": True,
+        "thinking_tokens": 2048,
+        "max_loops": 1,
+        "max_tokens": 4000,
+    },
+    "Is it cheaper to run 3 agents for 10 loops or 10 agents for 3 loops if each loop costs the same per agent? Explain.",
+)
+
+print(result["outputs"][-1]["content"])
+```
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/agent/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_config": {
+      "agent_name": "Careful-Analyst",
+      "model_name": "claude-sonnet-4-6",
+      "reasoning_enabled": true,
+      "thinking_tokens": 2048,
+      "max_loops": 1,
+      "max_tokens": 4000
+    },
+    "task": "Is it cheaper to run 3 agents for 10 loops or 10 agents for 3 loops if each loop costs the same per agent? Explain."
+  }'
+```
+
+### In Swarms
+
+The fields are set per agent, so each agent in a swarm can reason at its own level. For example, give a planning agent `"reasoning_effort": "high"` and the agents that only format text none at all.
+
+### What You Get Back and What You Pay
+
+- **The response holds only the final answer.** The model's thinking is not returned in `outputs`.
+- **Thinking is billed as output tokens.** The model reports its reasoning tokens with its output, and they are priced at the model's output rate. A short answer from a reasoning model can therefore cost more than its length suggests; check `usage.output_tokens`.
+- **Higher effort means more tokens.** Start at `low` or `medium` and raise it only when answers need it.
+
+See [Pricing](/docs/documentation/resources/pricing) for per-model rates.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Agent Completions" icon="robot" href="/docs/documentation/capabilities/agent">
+    Every field an agent accepts
+  </Card>
+  <Card title="Available Models" icon="list" href="/docs/examples/examples/models-available">
+    Find reasoning models you can use
+  </Card>
+</CardGroup>
