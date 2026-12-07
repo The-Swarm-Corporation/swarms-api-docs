@@ -1,12 +1,12 @@
 ---
 title: 'Responses API'
-description: 'POST /v1/responses accepts the OpenAI Responses API shape, so code written for client.responses.create runs on the Swarms API with only base_url and api_key changed. Non-streaming, text only.'
+description: 'POST /v1/responses accepts the OpenAI Responses API shape, so code written for client.responses.create runs on the Swarms API with only base_url and api_key changed. Text only, with or without streaming.'
 ---
 
 
 The Swarms API exposes an OpenAI Responses API-compatible `POST /v1/responses` endpoint. Code written for `client.responses.create(...)` in the OpenAI SDK works after changing the `base_url` and `api_key`.
 
-The endpoint is non-streaming and text-only. It runs through the same path as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible), so model routing, billing, rate limits and logging are the same.
+The endpoint is text-only and supports streaming with `stream: true`. It runs through the same path as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible), so model routing, billing, rate limits and logging are the same.
 
 ## Endpoint Information
 
@@ -14,7 +14,7 @@ The endpoint is non-streaming and text-only. It runs through the same path as [`
 - **Method**: `POST`
 - **Authentication**: Required (`x-api-key` header or `Authorization: Bearer <key>`)
 - **Rate Limiting**: Subject to tier-based rate limits
-- **API reference**: [Create a response (OpenAI-compatible, non-streaming)](/api-reference/openai-compatible/create-a-response-openai-compatible-non-streaming)
+- **API reference**: [Create a response (OpenAI Responses API compatible)](/api-reference/openai-compatible/create-a-response-openai-responses-api-compatible)
 
 ---
 
@@ -98,6 +98,7 @@ The endpoint is non-streaming and text-only. It runs through the same path as [`
 | `max_output_tokens` | `integer` | No | — | Maximum number of tokens to generate, at least 1. When it is reached, `status` is `incomplete` |
 | `temperature` | `float` | No | — | Sampling temperature, 0 to 2. When omitted, the model's own default applies |
 | `top_p` | `float` | No | — | Nucleus sampling cutoff |
+| `stream` | `boolean` | No | `false` | Stream the response as Server-Sent Events in the OpenAI Responses format. See [Streaming](#streaming) |
 
 ### Message Items
 
@@ -115,12 +116,58 @@ When `input` is a list, each item is a message:
 
 These return **400** with `"Not supported yet: <field>"` or a message naming the problem:
 
-- `stream: true`
 - `tools`
 - `previous_response_id`
 - Any other field not listed above, when set to a non-empty value
 - Image or file content parts, and item types other than `message` (e.g. function call items)
 - `input` with no `user` message
+
+---
+
+## Streaming
+
+With `"stream": true` the response is a Server-Sent Events stream in the OpenAI Responses format, so `client.responses.create(..., stream=True)` in the OpenAI SDK works unchanged. Each token is a `response.output_text.delta` event sent as the model generates it, and the stream ends with `response.completed`, or `response.incomplete` when `max_output_tokens` cut it short, carrying the full response and its billed `usage`:
+
+```
+event: response.created
+data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_68e3d0905428489c955cbcf815fc9520","object":"response","status":"in_progress", ...}}
+
+event: response.in_progress
+event: response.output_item.added
+event: response.content_part.added
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","sequence_number":4,"item_id":"msg_e6d49e817fc349479863587d13c18038","output_index":0,"content_index":0,"delta":"Hello"}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","sequence_number":5,"item_id":"msg_e6d49e817fc349479863587d13c18038","output_index":0,"content_index":0,"delta":" there."}
+
+event: response.output_text.done
+event: response.content_part.done
+event: response.output_item.done
+
+event: response.completed
+data: {"type":"response.completed","sequence_number":10,"response":{"id":"resp_68e3d0905428489c955cbcf815fc9520","object":"response","status":"completed","output":[...],"usage":{...}}}
+```
+
+The run is billed before `response.completed`. If the client disconnects mid-stream, the model call stops and the tokens already streamed are billed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
+
+```python
+import os
+
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["SWARMS_API_KEY"], base_url="https://api.swarms.world/v1")
+
+stream = client.responses.create(
+    model="gpt-5.4-mini",
+    input="Write a haiku about swarms.",
+    stream=True,
+)
+for event in stream:
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
+```
 
 ---
 
@@ -151,7 +198,7 @@ Errors use the OpenAI error shape, so the OpenAI SDK's exception classes work:
 ```json
 {
   "error": {
-    "message": "Not supported yet: stream",
+    "message": "Not supported yet: tools",
     "type": "invalid_request_error",
     "code": null,
     "param": null

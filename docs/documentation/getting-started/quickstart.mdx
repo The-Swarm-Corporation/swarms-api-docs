@@ -21,7 +21,7 @@ The Swarms API enables you to create and orchestrate AI agents for both single-a
 Before you begin, ensure you have:
 
 * Python 3.7+ or Node.js for JavaScript/TypeScript
-* An API key from [Swarms Platform](https://swarms.world/platform/api-keys)
+* An API key from [Swarms Platform](https://cloud.swarms.world/api-keys)
 * Required libraries installed
 
 #### Installation
@@ -447,7 +447,7 @@ def run_concurrent_swarm():
 #### Batch Processing
 
 <Warning>
-**Premium Tier Required**: The `/v1/swarm/batch/completions` endpoint is restricted to Pro, Ultra, and Premium plan subscribers. [Upgrade your account](https://swarms.world/platform/account) to access batch swarm processing.
+**Premium Tier Required**: The `/v1/swarm/batch/completions` endpoint is restricted to Pro, Ultra, and Premium plan subscribers. [Upgrade your account](https://cloud.swarms.world/settings) to access batch swarm processing.
 </Warning>
 
 Process multiple swarms in a single request for improved efficiency:
@@ -574,7 +574,7 @@ When creating tools for your agents:
 Choose the appropriate model based on your use case requirements:
 
 <Note>
-If `model_name` is omitted, the agent uses the default model, **claude-sonnet-5**. A specific set of frontier models are premium-only: `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.6`, `claude-fable-5`, `claude-fable-5-1`, `claude-opus-5`, `claude-opus-5-5`, `claude-opus-4-8`, `gemini-3.1-pro-preview`, `gemini-3.1-pro-preview-customtools`, `xai/grok-4.5`, `xai/grok-4.5-latest`, the same models on OpenRouter (e.g. `openrouter/openai/gpt-5.6-sol`; full list on the [Pricing](/docs/documentation/resources/pricing#premium-only-models) page), and any model id beginning with `groq/`. Every other model id, including `gpt-4.1`, is available on the free tier. Free-tier requests for a premium-only model are rejected with a 403 and a suggested alternative such as `claude-sonnet-5`.
+If `model_name` is omitted, the agent uses the default model, **claude-sonnet-5**. A specific set of frontier models are premium-only: `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.6`, `gpt-5.6-cyber`, `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-opus-5`, `claude-opus-5-5`, `claude-opus-4-8`, `gemini-3.1-pro`, `gemini-3.1-pro-preview`, `gemini-3.1-pro-preview-customtools`, `gemini-3.1-deep-think`, `xai/grok-4.5`, `xai/grok-4.5-latest`, the same models on OpenRouter (e.g. `openrouter/openai/gpt-5.6-sol`; full list on the [Pricing](/docs/documentation/resources/pricing#premium-only-models) page), and any model id beginning with `groq/`. Every other model id, including `gpt-4.1`, is available on the free tier. Free-tier requests for a premium-only model are rejected with a 403 and a suggested alternative such as `claude-sonnet-5`.
 </Note>
 
 #### OpenAI Models

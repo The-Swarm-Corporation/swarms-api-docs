@@ -6,7 +6,7 @@ description: "Run each agent on its own paired task, concurrently, with optional
 **Swarm Type**: `BatchedGridWorkflow`
 
 <Warning>
-**Premium Tier Required**: The `/v1/batched-grid-workflow/completions` endpoint is restricted to Pro, Ultra, and Premium plan subscribers. Free tier users will receive a 403 error. [Upgrade your account](https://swarms.world/platform/account) to access batched grid workflow capabilities.
+**Premium Tier Required**: The `/v1/batched-grid-workflow/completions` endpoint is restricted to Pro, Ultra, and Premium plan subscribers. Free tier users will receive a 403 error. [Upgrade your account](https://cloud.swarms.world/settings) to access batched grid workflow capabilities.
 </Warning>
 
 ## Overview
@@ -434,8 +434,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         "output_tokens": 2100,
         "total_tokens": 2550,
         "total_cost": 0.06765,
-        "cost_per_agent": 0.03,
-        "flash_sale_applied": false
+        "cost_per_agent": 0.03
     },
     "timestamp": "2026-09-14T10:30:45.123456+00:00"
 }
@@ -541,6 +540,8 @@ To refine several *different* topics in parallel, issue one request per topic (l
 
 ### AgentSpec
 
+Each entry accepts every [AgentSpec](/docs/documentation/capabilities/agent#agentspec-object) field. The most common ones are below.
+
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `agent_name` | string | Yes | Unique name for the agent; keys this agent's entry in `outputs`. Omitting it (without a `marketplace_prompt_id`) returns `400` "Missing agent_name or marketplace_prompt_id" |
@@ -575,7 +576,6 @@ To refine several *different* topics in parallel, issue one request per topic (l
 | `total_tokens` | integer | Sum of input and output tokens |
 | `total_cost` | float | Total credits charged for the run: token costs plus `cost_per_agent` |
 | `cost_per_agent` | float | `0.01` credits per agent in `agent_completions`, including any agent that failed (charged once per request, not per loop) |
-| `flash_sale_applied` | boolean | Whether the tokens were billed at the flash sale price |
 
 ## Pricing
 

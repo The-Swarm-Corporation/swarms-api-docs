@@ -7,7 +7,7 @@ description: 'Explore different reasoning agent architectures and their applicat
 Discover the different types of reasoning agents available in the Swarms API. The `/v1/reasoning-agent/types` endpoint provides information about specialized reasoning architectures designed for different problem-solving approaches.
 
 <Warning>
-**Premium Tier Required**: The `/v1/reasoning-agent/completions` endpoint is restricted to Pro, Ultra, and Premium plan subscribers. Free tier users will receive a 403 error. [Upgrade your account](https://swarms.world/platform/account) to access advanced reasoning capabilities.
+**Premium Tier Required**: The `/v1/reasoning-agent/completions` endpoint is restricted to Pro, Ultra, and Premium plan subscribers. Free tier users will receive a 403 error. [Upgrade your account](https://cloud.swarms.world/settings) to access advanced reasoning capabilities.
 </Warning>
 
 <Info>
@@ -136,7 +136,7 @@ Send these fields in the JSON body of `POST /v1/reasoning-agent/completions` (th
 | `max_loops` | `integer` | `1` | Maximum number of times the agent repeats its task. Between 1 and 50 |
 | `swarm_type` | `string` | `"self-consistency"` | The reasoning agent type — pass one of the 4 values listed above |
 | `num_samples` | `integer` | `1` | How many independent answers `self-consistency` and `consistency-agent` generate before aggregating. Between 1 and 2000; `0`, a negative value, `null` or anything above 2000 returns `422`. Ignored by `AgentJudge` and `ReflexionAgent` |
-| `output_type` | `string` | `"dict-all-except-first"` | Accepted for schema compatibility but **ignored by the server** — responses are always returned in `dict-all-except-first` format |
+| `output_type` | `string` | — | Not part of the request schema: a value sent here is ignored, and responses always use `dict-all-except-first` |
 | `memory_capacity` | `integer` | `None` | The memory capacity for a `ReflexionAgent` |
 | `task` | `string` | `None` | The task to be completed by the reasoning agent |
 
@@ -157,7 +157,7 @@ Send these fields in the JSON body of `POST /v1/reasoning-agent/completions` (th
 | `agent_name` | `string` | Name of the agent |
 | `agent_type` | `string` | Type of the agent (the `swarm_type` used) |
 | `agent_id` | `string` | Unique identifier for the agent instance |
-| `usage` | `object` | Token usage: `input_tokens`, `output_tokens`, `total_tokens`, plus `total_cost` (the credits charged) and `flash_sale_applied` |
+| `usage` | `object` | Token usage: `input_tokens`, `output_tokens`, `total_tokens`, plus `total_cost` (the credits charged) |
 
 ## Usage Examples
 

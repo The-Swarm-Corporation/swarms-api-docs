@@ -35,16 +35,16 @@ The request body uses the `SwarmSpec` schema. All parameters are organized in th
 | `swarm_type` | `string` | Yes | - | The classification of the swarm, indicating its operational style and methodology. One of 14 values — see [Available Architectures](/docs/documentation/multi-agent/available-architectures). Leaving it out returns a `400`; any other value returns a `422`. |
 | `max_loops` | `integer` | No | `1` | The maximum number of execution loops allowed for the swarm, enabling repeated processing if needed. **At most 50** — exceeding it returns a `422`. |
 | `task` | `string` | No | - | The specific task or objective that the swarm is designed to accomplish. At least one of `task`, `tasks`, or `messages` is required. |
-| `tasks` | `array[string]` | No | - | A list of tasks that the swarm should complete. The tasks run one after another, each through the whole swarm. Cannot be combined with `task` or `messages`, and every entry must contain text; either mistake returns a `400`. |
+| `tasks` | `array[string]` | No | - | A list of tasks that the swarm should complete. The tasks run one after another, each through the whole swarm. Cannot be combined with `task` or `messages`, and every entry must contain text; either mistake returns a `400`. At most 50 tasks; more returns `422`. |
 | `agents` | `array[AgentSpec]` | No | - | A list of agents or specifications that define the agents participating in the swarm. **At most 2000** — exceeding it returns a `422`. Required for every `swarm_type` except `HeavySwarm`, which can build its own team. `GroupChat` needs at least 2 agents, and `DebateWithJudge` exactly 3 in the order pro, con, judge; otherwise the request returns a `400`. See Agent Configuration table below. |
 | `rearrange_flow` | `string` | No | - | Required for `AgentRearrange`: agent names joined by `->` for sequential steps and `,` for concurrent ones. Every name must be the `agent_name` of one of the agents. A missing flow, or a name that matches no agent, returns a `400`. |
 | `messages` | `array[object] \| object` | No | - | A list of messages or a message object that the swarm should process. Used for conversational workflows like `GroupChat`. |
 | `img` | `string` | No | - | An optional `https://` image URL, `data:image` URI or base64 encoded image for the swarm's task. Anything else returns a `422`. `CouncilAsAJudge`, `MultiAgentRouter`, `LLMCouncil`, `DebateWithJudge` and `GroupChat` don't take an image, and currently fail with a `500` when `img` is set. |
 | `stream` | `boolean` | No | `false` | A flag indicating whether the swarm should stream its output in real-time. |
-| `multi_agent_collab_prompt` | `boolean` | No | `true` | Inject the multi-agent collaboration prompt so agents coordinate with one another. Set to `false` to disable. Only `SequentialWorkflow` and `AgentRearrange` use it; every other swarm type ignores it. |
+| `multi_agent_collab_prompt` | `boolean` | No | `false` | Give every agent the multi-agent collaboration prompt, which tells it to restate its task, share its intermediate steps and ask another agent to check its work. Only `SequentialWorkflow` and `AgentRearrange` use it; every other swarm type ignores it. See [Swarm Collaboration Prompts](/docs/examples/examples/swarm-collaboration-prompts). |
 | `list_all_agents` | `boolean` | No | `false` | Whether to list all agents and their descriptions to one another so each agent is aware of the others. Only `SequentialWorkflow` and `AgentRearrange` use it; every other swarm type ignores it. |
 | `heavy_swarm_question_agent_model_name` | `string` | No | `"gpt-5.4"` | For `HeavySwarm`: the model name to use for the question agent. |
-| `heavy_swarm_worker_model_name` | `string` | No | `"claude-sonnet-4-20250514"` | For `HeavySwarm`: the model name to use for the worker agent. |
+| `heavy_swarm_worker_model_name` | `string` | No | `"claude-sonnet-5"` | For `HeavySwarm`: the model name to use for the worker agent. |
 | `heavy_swarm_max_loops` | `integer` | No | `1` | For `HeavySwarm`: how many times the whole HeavySwarm pipeline runs. |
 | `heavy_swarm_variant` | `string` | No | `"default"` | For `HeavySwarm`: which agent variant to run. One of `"default"`, `"medium"`, or `"heavy"`. |
 | `council_judge_model_name` | `string` | No | `"gpt-5.4"` | For `CouncilAsAJudge`: the model used by the dimension judges. The aggregator that writes the final ruling always runs on `gpt-5.4`. |
@@ -258,6 +258,6 @@ print(result)
 
 ## Additional Resources
 
-- [API Dashboard](https://swarms.world/platform/api-keys)
+- [API Dashboard](https://cloud.swarms.world/api-keys)
 - [API Reference](https://docs.swarms.ai/api-reference)
 - [Getting Started Guide](/docs/documentation/getting-started/quickstart)

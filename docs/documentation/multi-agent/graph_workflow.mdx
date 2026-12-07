@@ -51,13 +51,15 @@ headers = {
 | `edges` | `List[EdgeSpec\|dict]` | No | `null` | List of edges connecting nodes. Can be EdgeSpec objects or dictionaries |
 | `entry_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as starting points |
 | `end_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as ending points |
-| `max_loops` | `integer` | No | `1` | Maximum number of execution loops for the workflow |
+| `max_loops` | `integer` | No | `1` | Maximum number of execution loops for the workflow, 1 to 50. Other values return 422 |
 | `task` | `string` | Yes | - | The task to be executed by the workflow. A missing or blank task returns 400 |
 | `img` | `string` | No | `null` | Optional `https://` image URL or base64-encoded image for vision-enabled agents |
 | `auto_compile` | `boolean` | No | `true` | Whether to automatically compile the workflow for optimization |
 | `verbose` | `boolean` | No | `false` | Whether to enable detailed logging |
 
 ### AgentSpec Schema
+
+Each node accepts every [AgentSpec](/docs/documentation/capabilities/agent#agentspec-object) field. The most common ones are below; the agent reference has the full list, including `fallback_models`, `handoffs`, `top_p` and the marketplace publishing fields.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
@@ -118,7 +120,6 @@ headers = {
 | `total_tokens` | `integer` | Sum of input and output tokens |
 | `total_cost` | `float` | Total credits charged for the run: input and output token costs plus `cost_per_agent` |
 | `cost_per_agent` | `float` | Agent fee: 0.01 × the number of agents whose node answered |
-| `flash_sale_applied` | `boolean` | Whether the tokens were billed at the flash sale price |
 
 ## Cost Calculation
 

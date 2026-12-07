@@ -159,6 +159,7 @@ The models endpoint returns every model available to your subscription tier, eac
 |-------|------|--------------|
 | `success` | boolean | Whether the request succeeded |
 | `count` | integer | Number of models in the `models` list |
+| `total` | integer | Number of models available to your tier before `limit` and `offset` are applied |
 | `models` | array of objects | Every available model with its price, filtered by your subscription tier (free tier accounts won't see [premium-only](/docs/documentation/resources/pricing#premium-only-models) or Groq models) |
 
 Each entry in `models` has these fields:

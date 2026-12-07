@@ -90,7 +90,6 @@ Every other `AgentSpec` field with a non-null default is also present at that de
 | `total_tokens` | `integer` | Sum of the above. |
 | `total_cost` | `float` | Total credits charged for this call. |
 | `cost_per_agent` | `float` | Flat fee for the single builder agent ($0.01). Not multiplied by roster size. |
-| `flash_sale_applied` | `boolean` | Whether the tokens were billed at the flash sale price. |
 
 ## Cost Calculation
 
@@ -189,8 +188,7 @@ Example response:
     "output_tokens": 612,
     "total_tokens": 626,
     "total_cost": 0.021413,
-    "cost_per_agent": 0.01,
-    "flash_sale_applied": false
+    "cost_per_agent": 0.01
   },
   "timestamp": "2026-08-13T12:00:00.000000+00:00"
 }

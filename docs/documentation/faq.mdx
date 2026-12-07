@@ -69,9 +69,9 @@ For each type's full description, category, and tuning parameters, call `GET /v1
 The Swarms API accepts model ids from multiple providers (OpenAI, Anthropic, Google, xAI, Groq, and others) via the `model_name` field on `AgentSpec`. If `model_name` is omitted, the agent uses the default model, **claude-sonnet-5**.
 
 **Premium-only models** (rejected on the free tier, with a suggested free-tier alternative in the error response):
-- `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.6`
-- `claude-fable-5`, `claude-fable-5-1`, `claude-opus-5`, `claude-opus-5-5`, `claude-opus-4-8`
-- `gemini-3.1-pro-preview`, `gemini-3.1-pro-preview-customtools`
+- `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.6`, `gpt-5.6-cyber`
+- `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-opus-5`, `claude-opus-5-5`, `claude-opus-4-8`
+- `gemini-3.1-pro`, `gemini-3.1-pro-preview`, `gemini-3.1-pro-preview-customtools`, `gemini-3.1-deep-think`
 - `xai/grok-4.5`, `xai/grok-4.5-latest`
 - The same models on OpenRouter, e.g. `openrouter/openai/gpt-5.6-sol` or `openrouter/anthropic/claude-opus-4.8` (full list on the <a href="/docs/documentation/resources/pricing#premium-only-models">Pricing</a> page)
 - Any model id beginning with `groq/`
@@ -155,7 +155,7 @@ Call `GET /v1/account/premium-endpoints` to fetch this list live, along with an 
 
 <Accordion title="How do I get started?">
 **1. Get Your API Key**
-Visit [Swarms Platform](https://swarms.world/platform/api-keys) to get your free API key.
+Visit [Swarms Platform](https://cloud.swarms.world/api-keys) to get your free API key.
 
 **2. Install Client Libraries**
 ```bash

@@ -7,7 +7,7 @@ description: "Build a production-grade SEO content factory using a 4-agent Graph
 This tutorial walks you through building a complete **SEO content generation application** powered by a 4-agent graph workflow. Give it a competitor URL, your own website, or a plain-text company description — the pipeline fetches the content, researches keywords, writes a long-form SEO article, and delivers a publish-ready, fully-optimized piece.
 
 <Warning>
-**Premium Tier Required**: Graph Workflow is available on Pro, Ultra, and Premium plans. [Upgrade your account](https://swarms.world/platform/account) to access this endpoint.
+**Premium Tier Required**: Graph Workflow is available on Pro, Ultra, and Premium plans. [Upgrade your account](https://cloud.swarms.world/settings) to access this endpoint.
 </Warning>
 
 ---
@@ -62,7 +62,7 @@ graph LR
 
 ### 1. Get Your API Key
 
-1. Visit [https://swarms.world/platform/api-keys](https://swarms.world/platform/api-keys)
+1. Visit [https://cloud.swarms.world/api-keys](https://cloud.swarms.world/api-keys)
 2. Sign in or create an account
 3. Ensure you have a **Pro or Ultra plan**
 4. Generate a new API key and export it:
@@ -762,7 +762,7 @@ entry_points = ["ContentAnalyst", "KeywordStrategist", "CompetitorAnalyst"]
 
 | Issue | Cause | Fix |
 |---|---|---|
-| `403 Forbidden` | Free plan account | Upgrade to Pro or Ultra at [swarms.world/platform/account](https://swarms.world/platform/account) |
+| `403 Forbidden` | Free plan account | Upgrade to Pro or Ultra at [cloud.swarms.world/settings](https://cloud.swarms.world/settings) |
 | `timeout` on URL fetch | Target site is slow or blocks bots | Increase `timeout` in `fetch_url_content`, or use `--description` instead |
 | Empty `SEOPublisher` output | Article exceeded context window | Lower `max_tokens` on `SEOWriter` to 4,000 |
 | `beautifulsoup4` not found | Missing dependency | Run `pip install beautifulsoup4 lxml` |

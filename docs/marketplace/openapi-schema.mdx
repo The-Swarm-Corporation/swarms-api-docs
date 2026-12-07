@@ -102,7 +102,7 @@ curl -X GET "https://swarms.world/api/product/list" \
   -H "Authorization: Bearer $SWARMS_API_KEY"
 ```
 
-Generated clients expose this as a bearer security scheme - set the token once when constructing the client rather than on each call. Get a key at [swarms.world/platform/api-keys](https://swarms.world/platform/api-keys).
+Generated clients expose this as a bearer security scheme - set the token once when constructing the client rather than on each call. Get a key at [cloud.swarms.world/api-keys](https://cloud.swarms.world/api-keys).
 
 <Warning>
 Never commit an API key into a generated client's config. Read it from an environment variable such as `SWARMS_API_KEY`.

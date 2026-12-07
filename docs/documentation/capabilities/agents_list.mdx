@@ -44,6 +44,14 @@ The endpoint returns a JSON object containing:
   - `last_used`: when a request last used that agent name
 - **`timestamp`**: An ISO 8601 UTC timestamp indicating when the list was generated
 
+## Errors
+
+| Status | When |
+|--------|------|
+| 401 | Missing or invalid API key |
+| 429 | Rate limit exceeded |
+| 503 | The agent list could not be read. The detail is `Failed to retrieve agents. Try again shortly.`; retry after a few seconds |
+
 ## Use Cases
 
 - **Agent Discovery**: Quickly see what agents you have available without needing to remember specific configuration details

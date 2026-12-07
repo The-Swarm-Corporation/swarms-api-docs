@@ -13,7 +13,7 @@ description: "A HierarchicalSwarm that ingests sell-side PDFs from Goldman, JPM,
 - The structured signal payload your OMS, EMS, or research database actually wants — not free-form text
 
 <Info>
-This pipeline processes a high volume of PDF documents per day. `/v1/swarm/batch/completions` (Step 5) is a **premium-only** endpoint (Pro, Ultra, Premium): a free-tier key gets 403 on it. That, not the rate limit, is what blocks the Free tier here — 150 notes is well under the Free tier's 1,200 completions per day, and a swarm batch counts as one completion however many swarms it holds. Every paid plan has the same limits. Read the [Cost Optimization Playbook](/docs/guides/guides/cost-optimization-playbook) before turning the cron on, and upgrade at [https://swarms.world/platform/account](https://swarms.world/platform/account).
+This pipeline processes a high volume of PDF documents per day. `/v1/swarm/batch/completions` (Step 5) is a **premium-only** endpoint (Pro, Ultra, Premium): a free-tier key gets 403 on it. That, not the rate limit, is what blocks the Free tier here — 150 notes is well under the Free tier's 1,200 completions per day, and a swarm batch counts as one completion however many swarms it holds. Every paid plan has the same limits. Read the [Cost Optimization Playbook](/docs/guides/guides/cost-optimization-playbook) before turning the cron on, and upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings).
 </Info>
 
 ## Why This Matters

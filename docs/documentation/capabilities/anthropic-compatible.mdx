@@ -1,12 +1,12 @@
 ---
 title: 'Anthropic-Compatible Messages API'
-description: 'POST /v1/messages accepts the Anthropic Messages API shape, so code written for the Anthropic SDK runs on the Swarms API with only base_url and api_key changed. Non-streaming, text only.'
+description: 'POST /v1/messages accepts the Anthropic Messages API shape, so code written for the Anthropic SDK runs on the Swarms API with only base_url and api_key changed. Text only, with or without streaming.'
 ---
 
 
 The Swarms API exposes an Anthropic Messages API-compatible `POST /v1/messages` endpoint. Code written for the Anthropic SDK's `client.messages.create(...)` works after changing the `base_url` and `api_key`, and it can call any model the Swarms API supports, not only Claude models.
 
-The endpoint is non-streaming and text-only. It runs through the same path as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible), so model routing, billing, rate limits and logging are the same.
+The endpoint is text-only and supports streaming with `stream: true`. It runs through the same path as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible), so model routing, billing, rate limits and logging are the same.
 
 ## Endpoint Information
 
@@ -91,18 +91,69 @@ The SDK's `base_url` is `https://api.swarms.world`, without `/v1`: the Anthropic
 | `system` | `string` or `List[object]` | No | — | System prompt: a string or a list of text blocks |
 | `temperature` | `float` | No | — | Sampling temperature, 0 to 1. When omitted, the model's own default applies |
 | `top_p` | `float` | No | — | Nucleus sampling cutoff, 0 to 1 |
+| `stream` | `boolean` | No | `false` | Stream the message as Server-Sent Events in the Anthropic format. See [Streaming](#streaming) |
 
 ### Not Supported Yet
 
 These return **400** with `"Not supported yet: <names>"`, or a message naming the problem:
 
-- `stream: true`
+- Any field not listed above, such as `tools` or `stop_sequences`, when set to a non-empty value
 - Image, document and any other non-`text` content blocks
 - `tools`
 - `thinking`
 - `stop_sequences`
 - Assistant prefill: `messages` that end on an `assistant` turn
 - Any other field not listed above, when set to a non-empty value
+
+---
+
+## Streaming
+
+With `"stream": true` the response is a Server-Sent Events stream in the Anthropic format, so the Anthropic SDK's `client.messages.stream(...)` and `stream=True` work unchanged. Each token is sent as a `content_block_delta` as soon as the model generates it:
+
+```
+event: message_start
+data: {"type":"message_start","message":{"id":"msg_f558b104a48a48dc9d949604","type":"message","role":"assistant","model":"gpt-5.4-mini","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":16,"output_tokens":0}}}
+
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":" there."}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0}
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null},"usage":{"input_tokens":22,"output_tokens":6}}
+
+event: message_stop
+data: {"type":"message_stop"}
+```
+
+The run is billed before `message_delta`, which carries the stop reason and the billed `usage`. If the client disconnects mid-stream, the model call stops and the tokens already streamed are billed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
+
+```python
+import os
+
+import anthropic
+
+client = anthropic.Anthropic(
+    api_key=os.environ["SWARMS_API_KEY"],
+    base_url="https://api.swarms.world",
+)
+
+with client.messages.stream(
+    model="gpt-5.4-mini",
+    max_tokens=200,
+    messages=[{"role": "user", "content": "Write a haiku about swarms."}],
+) as stream:
+    for text in stream.text_stream:
+        print(text, end="", flush=True)
+```
 
 ---
 
@@ -131,7 +182,7 @@ Errors from this endpoint use the Anthropic error shape, so the Anthropic SDK's 
   "type": "error",
   "error": {
     "type": "invalid_request_error",
-    "message": "Not supported yet: stream"
+    "message": "Not supported yet: tools"
   }
 }
 ```
