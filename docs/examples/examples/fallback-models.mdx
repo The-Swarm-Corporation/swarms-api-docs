@@ -1,0 +1,215 @@
+---
+title: "Fallback Models for Agents and Swarms"
+description: "Keep agents and swarms answering when a model or its provider fails, by giving each agent an ordered list of backup models"
+---
+
+## Keep Running When a Model Fails
+
+A model call can fail for reasons that have nothing to do with your request: a provider outage, a rate limit, or a model that is temporarily overloaded. Without a fallback, that failure fails the whole request. With one, the agent retries the same task on the next model in its list and returns that answer instead.
+
+### What This Example Shows
+
+- Setting `fallback_models` on a single agent with `/v1/agent/completions`
+- Giving each agent in a swarm its own fallbacks with `/v1/swarm/completions`
+- The order models are tried in, and the rules for `model_name`, `fallback_models` and `fallback_model_name`
+- How fallbacks are validated and billed
+
+### How Fallbacks Work
+
+Fallbacks are set per agent. The agent tries its `model_name` first, then each entry of `fallback_models` in order, and stops at the first model that answers. Every request starts again at `model_name`, so one failure does not move later requests onto a fallback.
+
+```mermaid
+flowchart TD
+    A[Task received] --> B[Call model_name]
+    B -- answers --> Z[Return the answer]
+    B -- fails --> C[Call fallback_models 1]
+    C -- answers --> Z
+    C -- fails --> D[Call fallback_models 2]
+    D -- answers --> Z
+    D -- fails --> E[Request fails with the last error]
+```
+
+If every model in the list fails, the request fails with the last model's error.
+
+### Step 1: Setup
+
+```python
+import json
+import os
+
+import requests
+
+API_BASE_URL = "https://api.swarms.world"
+API_KEY = os.environ.get("SWARMS_API_KEY", "your_api_key_here")
+
+headers = {
+    "x-api-key": API_KEY,
+    "Content-Type": "application/json",
+}
+```
+
+### Step 2: An Agent with Fallbacks
+
+Set `model_name` to the model you want, then list the backups in `fallback_models`. Picking backups from different providers protects you from a single provider's outage.
+
+```python
+def run_agent_with_fallbacks(task: str) -> dict:
+    """Run one agent that falls back to other providers if its primary model fails."""
+
+    payload = {
+        "agent_config": {
+            "agent_name": "Research-Summarizer",
+            "description": "Summarizes research findings into short briefs",
+            "system_prompt": "You summarize research clearly and concisely for busy readers.",
+            "model_name": "claude-sonnet-5",
+            "fallback_models": ["gpt-5.5", "gemini-3.5-flash"],
+            "max_loops": 1,
+            "max_tokens": 1024,
+        },
+        "task": task,
+    }
+
+    response = requests.post(
+        f"{API_BASE_URL}/v1/agent/completions",
+        headers=headers,
+        json=payload,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+result = run_agent_with_fallbacks(
+    "Summarize the main benefits of retrying a failed model call on a different provider."
+)
+print(result["outputs"][-1]["content"])
+print(json.dumps(result["usage"], indent=2))
+```
+
+The same request with cURL:
+
+```bash
+curl -X POST "https://api.swarms.world/v1/agent/completions" \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_config": {
+      "agent_name": "Research-Summarizer",
+      "model_name": "claude-sonnet-5",
+      "fallback_models": ["gpt-5.5", "gemini-3.5-flash"],
+      "max_loops": 1,
+      "max_tokens": 1024
+    },
+    "task": "Summarize the main benefits of retrying a failed model call on a different provider."
+  }'
+```
+
+The response has the same shape whether the primary model answered or a fallback did. When `claude-sonnet-5` fails and `gpt-5.5` answers, `outputs` holds the `gpt-5.5` answer and `usage` is priced at `gpt-5.5`.
+
+### Step 3: Fallbacks in a Swarm
+
+In a swarm, each agent in `agents` takes the same `model_name` and `fallback_models` fields, and each agent falls back on its own. If one agent's model fails, only that agent switches models; the rest of the swarm keeps running on theirs.
+
+```python
+def run_swarm_with_fallbacks(task: str) -> dict:
+    """Run a two-step swarm in which each agent has its own fallback chain."""
+
+    payload = {
+        "name": "Resilient Brief Writer",
+        "description": "Drafts a brief, then edits it, with a fallback chain per agent",
+        "swarm_type": "SequentialWorkflow",
+        "max_loops": 1,
+        "task": task,
+        "agents": [
+            {
+                "agent_name": "Drafter",
+                "description": "Writes the first draft",
+                "system_prompt": "Write a clear, factual first draft.",
+                "model_name": "claude-sonnet-5",
+                "fallback_models": ["gpt-5.5", "gemini-3.5-flash"],
+                "max_loops": 1,
+                "max_tokens": 1024,
+            },
+            {
+                "agent_name": "Editor",
+                "description": "Tightens the draft",
+                "system_prompt": "Edit the draft for clarity and brevity. Keep every fact.",
+                "model_name": "gpt-5.5",
+                "fallback_models": ["gemini-3.5-flash", "claude-sonnet-5"],
+                "max_loops": 1,
+                "max_tokens": 1024,
+            },
+        ],
+    }
+
+    response = requests.post(
+        f"{API_BASE_URL}/v1/swarm/completions",
+        headers=headers,
+        json=payload,
+        timeout=300,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+result = run_swarm_with_fallbacks(
+    "Write a five-sentence brief on why production AI systems need model fallbacks."
+)
+for message in result["output"]:
+    print(f"{message['role']}: {message['content']}\n")
+```
+
+Giving the two agents different primary models spreads the swarm across providers, so a single outage slows at most one agent down instead of stopping both. The same fields work for the agents of every swarm type that takes an `agents` list, such as `ConcurrentWorkflow`, `HierarchicalSwarm` and `MixtureOfAgents`, and with `/v1/swarm/batch/completions`.
+
+### Rules to Know
+
+**Always set `model_name`.** It is always the first model tried. If you leave it out, it defaults to `claude-sonnet-5`, and the models in `fallback_models` are only tried after `claude-sonnet-5` fails.
+
+**Use `fallback_models` or `fallback_model_name`, not both.** `fallback_model_name` is a shorthand for a single backup model. When `fallback_models` is set, `fallback_model_name` is not used, so put every backup in `fallback_models`.
+
+```json
+{
+  "agent_name": "Quick-Answer",
+  "model_name": "claude-sonnet-5",
+  "fallback_model_name": "gpt-5.5"
+}
+```
+
+**Each model is tried once.** Repeating `model_name` in `fallback_models`, or listing a model twice, does not retry it.
+
+**Every model is checked before the run starts.** The API validates `model_name` and every fallback up front, so a request is rejected before any model is called:
+
+| Problem in any listed model | Status |
+|---|---|
+| The model does not exist or is no longer available | `404` |
+| The model's provider is not supported, such as `ollama/...` | `400` |
+| A premium-only model on a free plan | `403` |
+
+Use [`GET /v1/models/available`](/docs/examples/examples/models-available) to find model names you can use.
+
+### Billing
+
+- You are billed for the model that answered, at that model's price. A failed call to the primary model returns no tokens, so it adds nothing to the bill.
+- The per-agent fee is charged once per agent, however many models it tried.
+- See [Pricing](/docs/documentation/resources/pricing) for per-model rates.
+
+<Note>
+The response does not name the model that answered. If you need to know, compare `usage` with the per-model prices from `GET /v1/models/pricing`.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Agent Completions" icon="robot" href="/docs/documentation/capabilities/agent">
+    Every field an agent accepts, including `model_name` and `fallback_models`
+  </Card>
+  <Card title="Swarm Completions" icon="network-wired" href="/docs/documentation/multi-agent/swarm_completions">
+    Swarm types and the agent fields each one uses
+  </Card>
+  <Card title="Available Models" icon="list" href="/docs/examples/examples/models-available">
+    List the models you can use as a primary or a fallback
+  </Card>
+  <Card title="Pricing" icon="dollar-sign" href="/docs/documentation/resources/pricing">
+    How tokens and per-agent fees are billed
+  </Card>
+</CardGroup>
