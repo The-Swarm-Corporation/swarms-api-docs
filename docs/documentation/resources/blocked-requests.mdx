@@ -21,7 +21,7 @@ A blocked request is rejected before anything else happens: it is not run, not b
 
 - **Every endpoint that takes a JSON body** (`POST`, `PUT` and `PATCH`), including agent, swarm, chat, Responses, Messages, reasoning agent and workflow completions.
 - **Every text value in the body**, wherever it appears: the task, system prompts, agent names and descriptions, message history and nested fields.
-- **Whole terms, ignoring case and spacing.** A term matches from the start of a word, in any capitalization, and with any amount of whitespace between its words, so `Seed   Phrase` matches `seed phrase`.
+- **Whole terms, ignoring case and spacing.** A term matches as a whole word or its plural, in any capitalization, and with any amount of whitespace between its words. `Seed   Phrase` and `seed phrases` match `seed phrase`, but `gift cardboard` doesn't match `gift card`.
 - **Not images.** Long unbroken strings such as base64-encoded images are skipped.
 
 The list of terms is not published. It covers the categories above, with examples like `seed phrase`, `wallet drainer` and `rug pull`.
