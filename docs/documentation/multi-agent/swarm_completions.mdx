@@ -342,6 +342,18 @@ A run that sets `tasks` (an array of task strings, run one after another via `Sw
 | `500` | Internal server error |
 | `502` | `HierarchicalSwarm` only: the director returned no valid orders, so no agent ran. Nothing is charged |
 
+### Provider errors
+
+When an agent's model call fails at the model provider, the swarm stops and returns the provider's reason with a matching status: `404` when the provider doesn't serve the model, `400` when it rejects the request, `429` when it is rate limiting the model, and `502` for any other failure. The `429` and `502` are safe to retry.
+
+On a non-streamed swarm or a swarm batch, the agents that answered before the failure are billed for their tokens and the \$0.01 agent cost, and the detail ends with the amount:
+
+```json
+{"detail": "The provider is rate limiting model 'claude-sonnet-5'. Retry shortly. You were charged $0.010253 for the agents that ran."}
+```
+
+When nothing was charged, for example because the first agent failed, the detail ends with `Nothing was charged.`
+
 ### HTTPValidationError
 
 A `422` returns a `detail` array with one `ValidationError` per offending field:
