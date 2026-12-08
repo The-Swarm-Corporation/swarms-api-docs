@@ -495,7 +495,7 @@ Every swarm run is executed through a `SwarmRouter` with `output_type` forced to
 
 - The swarm-level `max_loops` is the maximum number of agent messages in the chat. With `max_loops: 1`, at most one agent speaks. Set it to at least the number of agents if you want each one to have a chance to speak.
 - The chat can end before `max_loops` is reached. If no agent clears the threshold on the first turn, `output` is `[]`. The run is billed either way, because every agent bids, and spends tokens, on every turn.
-- GroupChat needs at least 2 agents. One agent returns `400`: "GroupChat needs at least 2 agents to hold a conversation."
+- GroupChat needs at least 2 agents. One agent returns `422`: "GroupChat needs at least 2 agents to hold a conversation."
 
 - Design agents with complementary but distinct expertise to maximize discussion breadth
 - Use descriptive system prompts that instruct agents to build on and react to other participants' input

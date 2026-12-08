@@ -47,12 +47,12 @@ headers = {
 |-----------|------|----------|---------|-------------|
 | `name` | `string` | No | `null` | Unique identifier for the workflow |
 | `description` | `string` | No | `null` | Detailed description of the workflow's purpose |
-| `agents` | `List[AgentSpec]` | Yes | - | List of agent specifications to use as nodes in the workflow graph, up to 2,000. More returns 422 |
-| `edges` | `List[EdgeSpec\|dict]` | No | `null` | List of edges connecting nodes. Can be EdgeSpec objects or dictionaries |
+| `agents` | `List[AgentSpec]` | Yes | - | List of agent specifications to use as nodes in the workflow graph, from 1 to 2,000. None, or more, returns 422 |
+| `edges` | `List[EdgeSpec]` | No | `null` | List of edges connecting nodes, each an object with a `source` and a `target` that name one of the agents. An edge naming no agent, or edges that form a cycle, return 422 |
 | `entry_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as starting points |
 | `end_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as ending points |
 | `max_loops` | `integer` | No | `1` | Maximum number of execution loops for the workflow, 1 to 50. Other values return 422 |
-| `task` | `string` | Yes | - | The task to be executed by the workflow. A missing or blank task returns 400 |
+| `task` | `string` | Yes | - | The task to be executed by the workflow. A missing or blank task returns 422 |
 | `img` | `string` | No | `null` | Optional `https://` image URL or base64-encoded image for vision-enabled agents |
 | `auto_compile` | `boolean` | No | `true` | Whether to automatically compile the workflow for optimization |
 | `verbose` | `boolean` | No | `false` | Whether to enable detailed logging |
@@ -131,11 +131,11 @@ Only nodes that answered are billed. A node that fails pays no agent fee, and it
 
 | Status Code | Description |
 |-------------|-------------|
-| `400` | Bad Request - No `agents`, a missing or blank `task`, an invalid edge, or the workflow failed to build or run |
+| `400` | Bad Request - The workflow failed to build or run |
 | `401` | Unauthorized - Invalid or missing API key |
 | `402` | Payment Required - Purchased credit balance of $1.00 or less |
 | `403` | Forbidden - Free-tier key; this endpoint is premium-only |
-| `422` | Validation Error - The request body failed schema validation (e.g. a JSON array edge, more than 2,000 agents) |
+| `422` | Validation Error - No `agents`, more than 2,000 agents, a missing or blank `task`, an edge without a `source` or `target` (or sent as a JSON array), an edge naming a node that is not one of the agents, or edges that form a cycle |
 | `429` | Too Many Requests - Rate limit exceeded |
 
 If no node produces output, the request fails with the provider's error instead of a `200`, and nothing is charged. The detail ends with "Nothing was charged.":

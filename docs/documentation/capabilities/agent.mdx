@@ -19,7 +19,7 @@ The Agent Completions endpoint (`/v1/agent/completions`) enables you to execute 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `agent_config` | `AgentSpec` | Yes | The configuration of the agent to be completed |
-| `task` | `string` | No | The task to be completed by the agent. Required unless `history` is given: a missing or blank `task` with no `history` returns 400 `No task provided. Pass a non-empty task, or history to continue from.` |
+| `task` | `string` | No | The task to be completed by the agent. Required unless `history` is given: a missing or blank `task` with no `history` returns 422 `No task provided. Pass a non-empty task, or history to continue from.` |
 | `history` | `Union[Dict, List[Dict]]` | No | The history of the agent's previous tasks and responses. Can be either a dictionary or a list of message objects |
 | `img` | `string` | No | An image for the agent to process: base64 image data, a `data:image/...` URI, or an `https://` URL. Any other value (an `http://` URL, a file path) returns 422 `Images must be https:// URLs, data:image URIs or base64 image data.` |
 | `imgs` | `List[string]` | No | A list of images for the agent to process, each in one of the forms accepted by `img` |
@@ -1317,7 +1317,8 @@ A batch of more than 50 requests returns 422, and a free-tier key gets 403 `prem
 
 The API returns appropriate HTTP status codes and error messages:
 
-- **400 Bad Request**: Invalid input parameters or validation failures, including a missing or blank `task` with no `history`
+- **400 Bad Request**: Invalid input parameters or validation failures
+- **422 Unprocessable Entity**: The request body failed validation, including a missing or blank `task` with no `history`
 - **401 Unauthorized**: Missing or invalid API key
 - **402 Payment Required**: `insufficient_credits`, when the account's purchased credit balance is $1.00 or less
 - **403 Forbidden**: `Premium model access required`, when a free-tier key requests a premium-only model (in `model_name`, `fallback_models`, `fallback_model_name` or any `handoffs` agent)

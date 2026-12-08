@@ -68,7 +68,7 @@ Some architectures also read additional, type-specific fields — sending them f
 | `LLMCouncil` | `chairman_model` |
 | All others (`MixtureOfAgents`, `SequentialWorkflow`, `ConcurrentWorkflow`, `GroupChat`, `MultiAgentRouter`, `MajorityVoting`, `DebateWithJudge`, `RoundRobin`, `PlannerWorkerSwarm`) | none — only the common fields |
 
-A few types also check the roster before anything runs, and return a `400` otherwise: `GroupChat` needs at least 2 agents, `DebateWithJudge` exactly 3 in the order pro, con, judge, and every name in an `AgentRearrange` `rearrange_flow` must be the `agent_name` of one of the agents.
+A few types also check the roster before anything runs, and return a `422` otherwise: `GroupChat` needs at least 2 agents, `DebateWithJudge` exactly 3 in the order pro, con, judge, and every name in an `AgentRearrange` `rearrange_flow` must be the `agent_name` of one of the agents.
 
 `director_settings` accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` and `max_tokens` (1 to 128000). Any other key returns a `422`.
 
