@@ -36,7 +36,7 @@ headers = {
 ### Step 3: Configure the Evaluation Request
 
 <Warning>
-`CouncilAsAJudge` does not take a custom `agents` roster — the API's `SwarmRouter` never forwards your `agents` list to it, so any agents you supply are never run. The council always runs its own fixed panel: one judge per evaluation dimension (`accuracy`, `helpfulness`, `harmlessness`, `coherence`, `conciseness`, `instruction_adherence`, named `<dimension>_judge` in the output, e.g. `accuracy_judge`), then a fixed `aggregator_agent` that synthesizes all six into one report. The request must still include one placeholder agent: `agents: []` or omitting the field returns `400` "A list of agents is required". The placeholder is billed the per-agent fee but never executed.
+`CouncilAsAJudge` does not take a custom `agents` roster — the API's `SwarmRouter` never forwards your `agents` list to it, so any agents you supply are never run. The council always runs its own fixed panel: one judge per evaluation dimension (`accuracy`, `helpfulness`, `harmlessness`, `coherence`, `conciseness`, `instruction_adherence`, named `<dimension>_judge` in the output, e.g. `accuracy_judge`), then a fixed `aggregator_agent` that synthesizes all six into one report. The request must still include one placeholder agent: `agents: []` or omitting the field returns `422` "A list of agents is required". The placeholder is billed the per-agent fee but never executed.
 
 The only swarm-type-specific field is `council_judge_model_name` (`SwarmSpec`, default `gpt-5.4`, listed under `parameters` for `CouncilAsAJudge` by `GET /v1/swarms/available`). It sets the model of the six dimension judges; the aggregator always runs on `gpt-5.4`.
 </Warning>

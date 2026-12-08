@@ -39,7 +39,7 @@ handoff to the next step, and a comma runs agents in parallel within the same st
 ## API Usage
 
 <Note>
-The `AgentRearrange` swarm type **requires** the `rearrange_flow` parameter. It is a string that defines how tasks flow between agents by `agent_name`: use `->` for sequential handoffs and commas for agents that run in parallel within the same step (e.g. `"Researcher -> Writer, Editor"`). Requests without `rearrange_flow` are rejected with a `400` error, and so is a flow that names an agent that isn't in `agents`: every name in the flow must be the exact `agent_name` of one of the agents (e.g. `400` "rearrange_flow names ['Reviewer'], which match no agent_name in 'agents'").
+The `AgentRearrange` swarm type **requires** the `rearrange_flow` parameter. It is a string that defines how tasks flow between agents by `agent_name`: use `->` for sequential handoffs and commas for agents that run in parallel within the same step (e.g. `"Researcher -> Writer, Editor"`). Requests without `rearrange_flow` are rejected with a `422` error, and so is a flow that names an agent that isn't in `agents`: every name in the flow must be the exact `agent_name` of one of the agents (e.g. `422` "rearrange_flow names ['Reviewer'], which match no agent_name in 'agents'").
 </Note>
 
 ### Basic AgentRearrange Example

@@ -45,7 +45,7 @@ headers = {
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `task` | `string` | Yes | - | The task the generated team should be able to handle. An empty string returns `422`; a task of only whitespace returns `400`. |
+| `task` | `string` | Yes | - | The task the generated team should be able to handle. An empty string, or a task of only whitespace, returns `422`. |
 | `name` | `string` | No | `"auto-agent-builder"` | Name for this builder run. |
 | `description` | `string` | No | `"Generates agent configurations from a task"` | Description of the run. |
 | `model_name` | `string` | No | builder default | Model backing the **builder agent itself** — not the generated agents; the builder chooses each generated agent's model. Ollama models are rejected with a 400. |
@@ -104,7 +104,7 @@ The endpoint bills one builder-agent call:
 
 | Status | Meaning |
 |--------|---------|
-| `400` | A `task` of only whitespace, an Ollama `model_name`, or the builder produced no usable configs. |
+| `400` | An Ollama `model_name`, or the builder produced no usable configs. |
 | `401` | Missing or invalid API key. |
 | `402` | Account credit balance at or below $1.00. |
 | `422` | Request failed schema validation (e.g. an empty `task`, or `max_agents` outside 1-100). |
