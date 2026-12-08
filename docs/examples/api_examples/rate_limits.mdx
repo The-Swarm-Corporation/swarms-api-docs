@@ -16,6 +16,7 @@ The counts are of **logged completions**, not HTTP requests:
 - An agent batch (`/v1/agent/batch/completions`) of N items counts **N + 1**: one row per item that completes, plus one for the batch itself. A full 50-item batch counts 51. A swarm batch (`/v1/swarm/batch/completions`) counts once, however many swarms it holds.
 - The windows cover every API key on your account together, revoked keys included, so creating a new key doesn't reset them.
 - A request without an API key gets **401** `{"error": {"type": "authentication_error", "message": "Missing API key", ...}}` before any limit is checked. An unknown, revoked or malformed key is also **401**.
+- If the API can't look up your plan, this endpoint and every rate-limited route return **503** `Unable to verify your subscription status. Retry in a few seconds.` instead of the free-tier limits. Retry the request.
 
 <Info>
 Every response from a rate-limited route also carries live `X-RateLimit-*` headers (`X-RateLimit-Limit-Minute`, `X-RateLimit-Remaining-Minute`, `-Hour`, `-Day`, `X-RateLimit-Reset`, `X-RateLimit-Tier`), and a `429` response adds `Retry-After`. Reading those headers off a completion response is cheaper than calling this endpoint separately if you just need the current remaining count. A 401, 402 or 403 rejected before the rate limiter runs has no such headers, and neither do the static GETs that skip it (see [Rate Limit Headers](/docs/documentation/resources/rate-limit-headers)).

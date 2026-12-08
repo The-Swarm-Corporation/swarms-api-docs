@@ -197,6 +197,8 @@ When rate limits are exceeded, you'll receive a 429 status code:
 }
 ```
 
+If the API can't look up your plan, for example during a database outage, a rate-limited route returns `503` with the detail `Unable to verify your subscription status. Retry in a few seconds.` instead of applying the free-tier limits. `GET /v1/rate/limits` returns the same `503`. It is safe to retry.
+
 ### Best Practices
 
 1. **Monitor Usage**: Regularly check your rate limits using the `/v1/rate/limits` endpoint
