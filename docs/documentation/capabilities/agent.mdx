@@ -212,6 +212,7 @@ If the run fails, the stream instead emits a single `event: error` frame and clo
   event: error
   data: {"error": "The provider rejected the request for model 'gpt-5.4': <provider reason>. Nothing was charged.", "status_code": 400, "timestamp": "..."}
   ```
+- **The run produced no text** (every loop came back empty, for example a model that refused with `finish_reason: content_filter`, and the provider reported no error): the frame carries `status_code: 400` and the same `Agent '<name>' produced no output for this task. Nothing was charged...` detail as the non-streaming request, and nothing is charged.
 - **Any other failure**, including request validation that runs after the stream opens (an unknown model, a premium model on a free-tier key, a missing `task`): `data: {"error": "AgentCompletionError: <status>: <detail>", "timestamp": "..."}`.
 
 Check for an `error` event rather than relying on the HTTP status when streaming.
@@ -1352,7 +1353,7 @@ When the model provider fails the call, the API returns the provider's reason in
 | `429` | The provider is rate limiting the model | `The provider is rate limiting model '<model>'. Retry shortly. Nothing was charged.` |
 | `502` | Any other provider failure (outage, timeout) | `The provider for model '<model>' failed (<ErrorType>). Retry, or use another model. Nothing was charged.` |
 
-The `429` and `502` are safe to retry. If a run returns no output and the provider reported no error, the API returns **HTTP 400** with a detail message like `Agent '<name>' produced no output for this task. Nothing was charged...` instead of a success response.
+The `429` and `502` are safe to retry. If a run returns no output (no loop produced any text) and the provider reported no error, the API returns **HTTP 400** with a detail message like `Agent '<name>' produced no output for this task. Nothing was charged...` instead of a success response.
 
 ## Rate Limits
 
