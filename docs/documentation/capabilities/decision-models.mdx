@@ -197,7 +197,7 @@ On 2026-12-07 the list had five models: the TypeSafe models `jev-latest`, `jev-p
 | `400` | Unknown model | `{"detail": {"error_type": "api_usage_error", "message": "Unknown model: <name>"}}` |
 | `400` or another `4xx` | The provider rejected the questions | The provider's own status and error detail, for example `{"detail": "Noul question must have criteria or instructions: billing"}` |
 | `401` | Missing, unknown, revoked or malformed API key | |
-| `402` | Purchased credit balance at or below the \$1.00 minimum | |
+| `402` | Purchased credit balance at or below the \$1.00 minimum. Checked before the request body, the model and the rate limit, so it comes before a `400`, `422` or `429` | `{"error": {"type": "insufficient_credits", "message": "Insufficient credit balance", "detail": "<balance and top-up link>", "status_code": 402, "current_balance": <balance>, "minimum_required": 1.0, "upgrade_url": "https://cloud.swarms.world/settings"}}` |
 | `422` | Invalid request body | Validation errors: for example an unknown question `type`, empty `questions`, a `score` with no levels, a `noul` `criteria` key other than `true` or `false`, or `/v1/systemone` without `model` |
 | `429` | Rate limit exceeded | |
 | `502` | The decision model provider is unavailable | Retry shortly |
