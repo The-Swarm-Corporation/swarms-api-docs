@@ -250,7 +250,7 @@ Any other value, including the removed `reasoning-duo`, `reasoning-agent`, `ire`
 | `500` | The reasoning agent failed while running |
 
 <Note>
-This endpoint is both premium-only and billable, so a request is checked, in order, for: API key presence (401), API key validity (401), credit balance (402), and premium tier (403) — all before the reasoning agent runs. Every error from this pre-flight check is returned in the shape `{"error": {"type": ..., "message": ..., "detail": ..., "status_code": ...}}`.
+This endpoint is both premium-only and billable, so a request is checked, in order, for: API key presence (401), API key validity (401), credit balance (402), and premium tier (403) — all before the reasoning agent runs. Then `model_name` is checked before the prompt's length, so an unknown model returns `404` even when the prompt is also over your tier's token limit. Every error from this pre-flight check is returned in the shape `{"error": {"type": ..., "message": ..., "detail": ..., "status_code": ...}}`.
 </Note>
 
 ## When to Use a Reasoning Agent
