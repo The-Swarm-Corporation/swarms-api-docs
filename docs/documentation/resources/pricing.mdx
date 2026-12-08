@@ -171,7 +171,7 @@ On OpenRouter free models the tokens and the agent cost are \$0, but the image a
 | Auto Agent Builder | \$0.01 per request plus tokens at the builder's model. |
 | Decision Models | Tokens at each decision model's own price, listed by `GET /v1/decision/models`. See [Decision Models](/docs/documentation/capabilities/decision-models). |
 
-Some swarm types build agents of their own: the HierarchicalSwarm director, the MajorityVoting consensus agent, the CouncilAsAJudge aggregator and the LLMCouncil chairman. Their tokens are billed too, each at its own model, but the \$0.01 agent cost counts only the agents in your request. HeavySwarm builds all of its agents itself, so its tokens are priced at `heavy_swarm_worker_model_name`.
+Some swarm types build agents of their own: the HierarchicalSwarm director, the MajorityVoting consensus agent, the CouncilAsAJudge aggregator and the LLMCouncil chairman. Their tokens are billed too, each at its own model, but the \$0.01 agent cost counts only the agents in your request. HeavySwarm builds all of its agents itself, so its tokens are priced at `heavy_swarm_worker_model_name`. If a model provider fails partway through a swarm, the agents that answered before the failure are still billed; see [Provider errors](/docs/documentation/multi-agent/swarm_completions#provider-errors).
 
 ### Discounts
 
