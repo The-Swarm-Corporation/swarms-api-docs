@@ -207,10 +207,15 @@ Events are emitted in this order:
 
 If the run fails, the stream instead emits a single `event: error` frame and closes without `usage`, `end` or `done` events. Because the HTTP status is sent when the stream opens, these errors arrive inside a `200` response:
 
-- **The model provider rejected or failed the call** (see [Provider errors](#provider-errors)): the frame carries the status code the non-streaming request would have returned, and nothing is charged.
+- **The model provider rejected or failed the call before the first token** (see [Provider errors](#provider-errors)): the frame carries the status code the non-streaming request would have returned, and nothing is charged.
   ```
   event: error
   data: {"error": "The provider rejected the request for model 'gpt-5.4': <provider reason>. Nothing was charged.", "status_code": 400, "timestamp": "..."}
+  ```
+- **The model provider failed after some tokens were streamed**: the frame carries the provider's status code and a message that starts with `The model call failed:`. You are billed for the input plus the tokens already streamed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
+  ```
+  event: error
+  data: {"error": "The model call failed: the provider is rate limiting the model. Retry shortly.", "status_code": 429, "timestamp": "..."}
   ```
 - **Any other failure**, including request validation that runs after the stream opens (an unknown model, a premium model on a free-tier key, a missing `task`): `data: {"error": "AgentCompletionError: <status>: <detail>", "timestamp": "..."}`.
 
