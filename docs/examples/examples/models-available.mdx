@@ -11,6 +11,10 @@ Get a comprehensive list of all AI models available through the Swarms API. This
 The `/v1/models/available` endpoint returns all models currently supported by the Swarms API, each with its price per 1M input and output tokens (15% service fee included).
 </Info>
 
+<Note>
+The API serves a model only when it holds an API key for that model's provider, such as OpenAI, Anthropic, Gemini (`gemini/` names), xAI (`xai/`), Groq (`groq/`) and OpenRouter (`openrouter/`). Models from any other provider, for example `databricks/...`, `perplexity/...` or `deepinfra/...`, are left out of this list, and a completion request that names one returns `404` with `The model '<name>' does not exist or is no longer available.` before any agent runs or anything is charged. Unprefixed Gemini names such as `gemini-3.5-flash` belong to Vertex AI in LiteLLM's registry, so use `gemini/gemini-3.5-flash`.
+</Note>
+
 ## Quick Start
 
 <Tabs>
