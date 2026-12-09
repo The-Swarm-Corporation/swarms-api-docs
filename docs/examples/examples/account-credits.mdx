@@ -256,6 +256,15 @@ Credits are automatically deducted after each API request completes, from `credi
 }
 ```
 
+## Errors
+
+| Status | When |
+|--------|------|
+| 401 | Missing or invalid API key |
+| 404 | The account has no credit record yet. The detail is `User credits record not found.` |
+| 429 | Rate limit exceeded |
+| 500 | The balance could not be read. The detail starts with `Failed to retrieve credit balance:` |
+
 ## Credit Usage Order
 
 Only purchased credit (`credit`) pays for API usage. Each charge is deducted from `credit`; `free_credit` and `referral_credits` are still returned by this endpoint but are never spent.
