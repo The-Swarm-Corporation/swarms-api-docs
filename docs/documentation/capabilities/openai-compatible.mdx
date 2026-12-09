@@ -259,7 +259,7 @@ Errors raised by the authentication layer, before the request reaches this endpo
 | 401 | `authentication_error` | Missing or invalid API key (Swarms shape, see above) |
 | 402 | `insufficient_credits` | Purchased credit balance at or below \$1.00 (Swarms shape, see above) |
 | 403 | `invalid_request_error` | A free-tier key asked for a premium-only model. `code` is `null` |
-| 404 | `invalid_request_error` | Unknown model. `code` is `"model_not_found"` |
+| 404 | `invalid_request_error` | Unknown model, or a model from a provider the API has no API key for. `code` is `"model_not_found"` |
 | 429 | `rate_limit_error` | Rate limit exceeded |
 | 500 | `server_error` | Internal error during agent execution |
 | 502 | `server_error` | The model provider failed. Nothing was charged |

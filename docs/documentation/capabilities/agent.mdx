@@ -1322,7 +1322,7 @@ The API returns appropriate HTTP status codes and error messages:
 - **401 Unauthorized**: Missing or invalid API key
 - **402 Payment Required**: `insufficient_credits`, when the account's purchased credit balance is $1.00 or less
 - **403 Forbidden**: `Premium model access required`, when a free-tier key requests a premium-only model (in `model_name`, `fallback_models`, `fallback_model_name` or any `handoffs` agent)
-- **404 Not Found**: The model does not exist or is no longer available: `The model '<name>' does not exist or is no longer available. See https://api.swarms.world/v1/models/available for the models you can use.`
+- **404 Not Found**: The model does not exist or is no longer available, including a model from a provider the API has no API key for (see [Available Models](/docs/examples/examples/models-available)): `The model '<name>' does not exist or is no longer available. See https://api.swarms.world/v1/models/available for the models you can use.`
 - **422 Unprocessable Entity**: Schema validation failures, for example a non-positive `max_loops` or `max_tokens`, a blocked or unknown `selected_tools` name, an `llm_args` key outside the accepted list, a non-`https://` or `stdio` MCP server, an `env:`/`${...}` MCP credential, or an image that is not base64, a `data:image` URI or an `https://` URL
 - **429 Too Many Requests**: Rate limit exceeded
 - **500 Internal Server Error**: Server-side processing errors

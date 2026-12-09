@@ -78,7 +78,7 @@ The Swarms API accepts model ids from multiple providers (OpenAI, Anthropic, Goo
 
 The check also matches these ids behind another provider prefix or with a `:variant` suffix.
 
-Free-tier alternatives the API suggests in place of these: `claude-sonnet-5`, `gpt-5.5`, `gemini-3.5-flash` (and `claude-haiku-4-5`, `gpt-5.4-mini`, `gemini-3.5-flash-lite` for the `luna` tier). Every other model id, including `gpt-4.1`, is available on the free tier.
+Free-tier alternatives the API suggests in place of these: `claude-sonnet-5`, `gpt-5.5`, `gemini/gemini-3.5-flash` (and `claude-haiku-4-5`, `gpt-5.4-mini`, `gemini/gemini-3.5-flash-lite` for the `luna` tier). Every other model id, including `gpt-4.1`, is available on the free tier.
 
 For the complete, up-to-date list of models your key can use, call `GET /v1/models` (or `GET /v1/models/available` for each model's name and price per 1M tokens). Both leave premium-only models out of a free-tier key's list.
 </Accordion>
