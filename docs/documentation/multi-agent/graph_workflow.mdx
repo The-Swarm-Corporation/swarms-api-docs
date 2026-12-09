@@ -47,7 +47,7 @@ headers = {
 |-----------|------|----------|---------|-------------|
 | `name` | `string` | No | `null` | Unique identifier for the workflow |
 | `description` | `string` | No | `null` | Detailed description of the workflow's purpose |
-| `agents` | `List[AgentSpec]` | Yes | - | List of agent specifications to use as nodes in the workflow graph, from 1 to 2,000. None, or more, returns 422 |
+| `agents` | `List[AgentSpec]` | Yes | - | List of agent specifications to use as nodes in the workflow graph, from 1 to 2,000. None, or more, returns 422, and so do repeated `agent_name` values, because node ids are keyed by name |
 | `edges` | `List[EdgeSpec]` | No | `null` | List of edges connecting nodes, each an object with a `source` and a `target` that name one of the agents. An edge naming no agent, or edges that form a cycle, return 422 |
 | `entry_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as starting points |
 | `end_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as ending points |
@@ -135,7 +135,7 @@ Only nodes that answered are billed. A node that fails pays no agent fee, and it
 | `401` | Unauthorized - Invalid or missing API key |
 | `402` | Payment Required - Purchased credit balance of $1.00 or less |
 | `403` | Forbidden - Free-tier key; this endpoint is premium-only |
-| `422` | Validation Error - No `agents`, more than 2,000 agents, a missing or blank `task`, an edge without a `source` or `target` (or sent as a JSON array), an edge naming a node that is not one of the agents, or edges that form a cycle |
+| `422` | Validation Error - No `agents`, more than 2,000 agents, a missing or blank `task`, an edge without a `source` or `target` (or sent as a JSON array), an edge naming a node that is not one of the agents, edges that form a cycle, or repeated `agent_name` values |
 | `429` | Too Many Requests - Rate limit exceeded |
 
 If no node produces output, the request fails with the provider's error instead of a `200`, and nothing is charged. The detail ends with "Nothing was charged.":
