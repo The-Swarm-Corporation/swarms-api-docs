@@ -92,6 +92,8 @@ These limits control the amount of text processing allowed per request.
 
 - **Message**: "Prompt is too long. Please provide a prompt that is less than 200,000 tokens. Current tier: Free. Upgrade to Premium for longer prompts at https://cloud.swarms.world/settings. If you are using a custom model, please check the token limit of the model." (the limit and tier reflect your plan)
 
+- **Plan lookup failure**: if the API can't look up your plan, the request gets `503` `Unable to verify your subscription status. Retry in a few seconds.` instead of the free-tier limit. It is safe to retry.
+
 ### 3. **Batch Processing Limits**
 
 These limits control concurrent processing capabilities.
