@@ -81,7 +81,7 @@ print(result["outputs"][-1]["content"])  # "1, 2, 3, " - the model stopped at "4
 `response_format` with `{"type": "json_object"}` makes the model return a single JSON object. Ask for JSON in the task as well, so the model knows which keys you want.
 
 <Note>
-On `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-mythos-5-1` and `claude-mythos-5-2`, a `response_format` object whose `type` isn't `text` can return `422`, because these models reject the forced tool call that LiteLLM uses to carry `response_format` to Anthropic. The warning under How It Works on the Structured Outputs page lists when the check applies. Use another model, such as `claude-opus-5` or `gpt-5.4`.
+On `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-1` and `claude-fable-5-2`, a `response_format` object whose `type` isn't `text` can return `422`, because these models reject the forced tool call that LiteLLM uses to carry `response_format` to Anthropic. The warning under How It Works on the Structured Outputs page lists when the check applies. Use another model, such as `claude-opus-5` or `gpt-5.4`.
 </Note>
 
 ```python
