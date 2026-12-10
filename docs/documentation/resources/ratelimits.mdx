@@ -92,7 +92,7 @@ These limits control the amount of text processing allowed per request.
 
 - **Message**: "Prompt is too long. Please provide a prompt that is less than 200,000 tokens. Current tier: Free. Upgrade to Premium for longer prompts at https://cloud.swarms.world/settings. If you are using a custom model, please check the token limit of the model." (the limit and tier reflect your plan)
 
-- **Plan lookup failure**: if the API can't look up your plan, the request gets `503` `Unable to verify your subscription status. Retry in a few seconds.` instead of the free-tier limit. It is safe to retry.
+- **Plan lookup failure**: if the API can't look up your plan, this check returns `503` `Unable to verify your subscription status. Retry in a few seconds.` instead of the free-tier limit. It is safe to retry.
 
 ### 3. **Batch Processing Limits**
 
@@ -199,7 +199,7 @@ When rate limits are exceeded, you'll receive a 429 status code:
 }
 ```
 
-If the API can't look up your plan, for example during a database outage, a rate-limited route returns `503` with the detail `Unable to verify your subscription status. Retry in a few seconds.` instead of applying the free-tier limits. `GET /v1/rate/limits` returns the same `503`. It is safe to retry.
+If the API can't look up your plan, for example during a database outage, a rate-limited route returns `503` with the detail `Unable to verify your subscription status. Retry in a few seconds.` instead of applying the free-tier limits. `GET /v1/rate/limits` returns the same `503`. It is safe to retry. [Premium-only routes](/docs/documentation/resources/premium-endpoints) check your plan before the rate limiter runs and answer `403` instead.
 
 ### Best Practices
 
