@@ -256,6 +256,8 @@ Credits are automatically deducted after each API request completes, from `credi
 }
 ```
 
+If the balance can't be read, the endpoint returns `503` with the detail `Failed to retrieve credit balance. Try again shortly.` Retry after a few seconds.
+
 ## Credit Usage Order
 
 Only purchased credit (`credit`) pays for API usage. Each charge is deducted from `credit`; `free_credit` and `referral_credits` are still returned by this endpoint but are never spent.
@@ -267,7 +269,7 @@ Insufficient credits. Only purchased credits pay for API usage; free and referra
 ```
 
 <Note>
-Separately from the per-request charge check above, billable endpoints (`/v1/swarm/completions`, `/v1/chat/completions`, `/v1/agent/completions`, `/v1/agent/batch/completions`, and the other completion routes) require a **purchased credit balance greater than \$1.00** (`credit`, the same number as `total_credits`) before the request is even accepted. At or below \$1.00 they return `402` with `error.type` `insufficient_credits` and `error.upgrade_url` `https://cloud.swarms.world/settings`, even if the account holds free or referral credits. This is a pre-flight guard in the API key middleware, independent of what the specific request ends up costing.
+Separately from the per-request charge check above, billable endpoints (`/v1/swarm/completions`, `/v1/chat/completions`, `/v1/agent/completions`, `/v1/agent/batch/completions`, and the other completion routes) require a **purchased credit balance greater than \$1.00** (`credit`, the same number as `total_credits`) before the request is even accepted. At or below \$1.00 they return `402` with `error.type` `insufficient_credits` and `error.upgrade_url` `https://cloud.swarms.world/settings`, even if the account holds free or referral credits. This is a pre-flight guard in the API key middleware, independent of what the specific request ends up costing. If the balance can't be read at that point, they return `503` instead, and nothing runs or is charged.
 </Note>
 
 ## Use Cases
