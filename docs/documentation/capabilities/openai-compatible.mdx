@@ -249,7 +249,7 @@ Errors are returned in the standard OpenAI error format so the OpenAI SDK's buil
 | `error.code` | `string` or `null` | Machine-readable error code |
 | `error.param` | `string` or `null` | The parameter that caused the error |
 
-Errors raised by the authentication layer, before the request reaches this endpoint (a missing or invalid key, or too little credit), use the Swarms shape instead: `error.type`, `error.message`, `error.detail` and `error.status_code`, with no `code` or `param`. A 402 also carries `current_balance`, `minimum_required` and `upgrade_url`.
+Errors raised by the authentication layer, before the request reaches this endpoint (a missing or invalid key, too little credit, or a credit balance that couldn't be read), use the Swarms shape instead: `error.type`, `error.message`, `error.detail` and `error.status_code`, with no `code` or `param`. A 402 also carries `current_balance`, `minimum_required` and `upgrade_url`.
 
 ### Error Types
 
@@ -258,6 +258,7 @@ Errors raised by the authentication layer, before the request reaches this endpo
 | 400 | `invalid_request_error` | Malformed request, validation failure, missing required fields, a parameter the model rejects, or `"Model 'X' produced no output for this request. Nothing was charged."` |
 | 401 | `authentication_error` | Missing or invalid API key (Swarms shape, see above) |
 | 402 | `insufficient_credits` | Purchased credit balance at or below \$1.00 (Swarms shape, see above) |
+| 503 | `authentication_error` | The credit balance couldn't be read. The detail is `Failed to retrieve credit balance. Try again shortly.`; retry after a few seconds (Swarms shape, see above) |
 | 403 | `invalid_request_error` | A free-tier key asked for a premium-only model. `code` is `null` |
 | 404 | `invalid_request_error` | Unknown model. `code` is `"model_not_found"` |
 | 429 | `rate_limit_error` | Rate limit exceeded |
