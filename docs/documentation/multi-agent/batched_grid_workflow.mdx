@@ -587,7 +587,7 @@ A failed agent is reported in place. The other agents' outputs are still returne
 
 - If one or more agents fail (e.g. a provider error), the response is a `200` with `status: "partial"`, and each failed agent's slot in `outputs` is `{"error": "<ExceptionType>: <message>"}` instead of its output. The run is billed as usual: every agent's tokens plus `cost_per_agent` for every agent, including the failed ones.
 - If every agent fails, the request returns `502` and nothing is charged.
-- If `agent_completions` or `tasks` is missing, the two differ in length, or agent construction fails, the whole request fails with a single `400` before any agent runs, and nothing is charged. The `detail` of a run-time error starts with `"BatchedGridWorkflowCompletionError: "`.
+- If `agent_completions` or `tasks` is missing, the two differ in length, an agent's prompt and its task are longer than that agent's model's [context window](/docs/documentation/resources/ratelimits), or agent construction fails, the whole request fails with a single `400` before any agent runs, and nothing is charged. The `detail` of a run-time error starts with `"BatchedGridWorkflowCompletionError: "`.
 
 One of two agents failed:
 ```json
@@ -648,7 +648,7 @@ Check `status` (or each slot for an `error` key) before using `outputs`.
 The API returns standard HTTP status codes:
 
 - **200**: Success; `status` is `"partial"` if some agents failed
-- **400**: Bad request — `agent_completions` or `tasks` missing, a length mismatch, invalid agent configuration (e.g. a missing `agent_name`), or a failure during workflow execution
+- **400**: Bad request — `agent_completions` or `tasks` missing, a length mismatch, an agent's prompt and task longer than its model's context window, invalid agent configuration (e.g. a missing `agent_name`), or a failure during workflow execution
 - **401**: Unauthorized (invalid API key)
 - **402**: Payment required (insufficient credits)
 - **403**: Forbidden (account is not on a premium tier)

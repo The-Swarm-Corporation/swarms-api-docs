@@ -92,6 +92,16 @@ These limits control the amount of text processing allowed per request.
 
 - **Message**: "Prompt is too long. Please provide a prompt that is less than 200,000 tokens. Current tier: Free. Upgrade to Premium for longer prompts at https://cloud.swarms.world/settings. If you are using a custom model, please check the token limit of the model." (the limit and tier reflect your plan)
 
+#### **Context Window Limit**
+
+- **Limit**: the context window of each agent's model, on every plan
+
+- **Applies to**: The system prompt, description and name the request gives an agent, plus the task it runs (plus `history` on `/v1/agent/completions`). A prompt loaded from `marketplace_prompt_id` isn't counted. Swarm, graph workflow and batched grid requests check every agent before any agent runs; the batched grid checks each agent against its own task. A model with no known context window isn't checked
+
+- **Error**: The request is rejected before any agent runs. `/v1/agent/completions`, `/v1/swarm/completions`, `/v1/graph-workflow/completions` and `/v1/batched-grid-workflow/completions` return a 400. A streamed swarm (`stream: true`) sends an `error` event whose `error` starts with `SwarmCompletionError: 400:`. In `/v1/swarm/batch/completions`, that swarm's entry has `"status": "error"` and the other swarms still run
+
+- **Message**: "Prompt is too long for gpt-4o-mini: 130,002 tokens, and its context window is 128,000 tokens. Shorten the task or history, or use a model with a larger context window." (the model and counts reflect your request)
+
 ### 3. **Batch Processing Limits**
 
 These limits control concurrent processing capabilities.
