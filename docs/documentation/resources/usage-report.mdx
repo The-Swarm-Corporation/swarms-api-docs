@@ -269,7 +269,7 @@ For other account-level usage and spend tracking, use:
 | Current rate limit usage | `GET /v1/rate/limits` | Requests used/remaining per minute, hour, and day |
 
 <Note>
-Billable completion endpoints require your purchased credit balance (`credit`, which `total_credits` equals) to be above \$1.00. Free and referral credits don't count and are never spent. This is checked before the request runs — if the balance is at or below the minimum, the API returns a **402 Payment Required** error without doing any work. Use `GET /v1/account/credits` to monitor your balance, and top up at [cloud.swarms.world/settings](https://cloud.swarms.world/settings).
+Billable completion endpoints require your spendable balance (`total_credits`, which is `credit` plus `free_credit`) to be above \$1.00. Referral credits don't count and are never spent. This is checked before the request runs — if the balance is at or below the minimum, the API returns a **402 Payment Required** error without doing any work. Use `GET /v1/account/credits` to monitor your balance, and top up at [cloud.swarms.world/settings](https://cloud.swarms.world/settings).
 </Note>
 
 ---

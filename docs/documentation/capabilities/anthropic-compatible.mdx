@@ -190,19 +190,19 @@ Errors from this endpoint use the Anthropic error shape, so the Anthropic SDK's 
 | HTTP Status | `error.type` | When |
 |---|---|---|
 | 400 | `invalid_request_error` | An unsupported field or content block (named in the message), messages that don't end on a `user` turn, or a request body that fails validation, e.g. a missing `max_tokens` |
-| 402 | `billing_error` | The charge for the run is larger than your purchased credit balance |
+| 402 | `billing_error` | The charge for the run is larger than your credit balance |
 | 403 | `permission_error` | A free-tier key asked for a premium-only model |
 | 404 | `not_found_error` | Unknown model |
 | 429 | `rate_limit_error` | Rate limit exceeded |
 | 500, 502 | `api_error` | Internal error, or the model provider failed (nothing is charged) |
 
-A missing or invalid API key (401), and a purchased credit balance at or below \$1.00 (402), are rejected by the authentication layer before the request reaches this endpoint. Those bodies use the Swarms shape instead, `{"error": {"type": "authentication_error" | "insufficient_credits", "message": ..., "detail": ..., "status_code": ...}}`. The Anthropic SDK still raises `AuthenticationError` or an `APIStatusError` for them by status code.
+A missing or invalid API key (401), and a credit balance at or below \$1.00 (402), are rejected by the authentication layer before the request reaches this endpoint. Those bodies use the Swarms shape instead, `{"error": {"type": "authentication_error" | "insufficient_credits", "message": ..., "detail": ..., "status_code": ...}}`. The Anthropic SDK still raises `AuthenticationError` or an `APIStatusError` for them by status code.
 
 ---
 
 ## Billing
 
-Billing, rate limits and the minimum balance are the same as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible#billing): the provider-reported input and output tokens at the model's price plus a 15% service fee, deducted after the run. The endpoint is billable, so it needs a purchased credit balance above \$1.00. See [Pricing](/docs/documentation/resources/pricing).
+Billing, rate limits and the minimum balance are the same as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible#billing): the provider-reported input and output tokens at the model's price plus a 15% service fee, deducted after the run. The endpoint is billable, so it needs a credit balance (purchased plus free) above \$1.00. See [Pricing](/docs/documentation/resources/pricing).
 
 ## Related
 

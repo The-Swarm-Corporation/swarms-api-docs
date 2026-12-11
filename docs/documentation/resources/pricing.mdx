@@ -36,7 +36,7 @@ Some plan-comparison items you may see elsewhere (e.g. SOC 2 certification, dedi
 ### Free
 Get started with AI. No monthly fees — pay only for usage.
 
-- Sign-up bonus credits (shown as `free_credit`; they don't pay for API usage, see [Checking Your Credit Balance](#checking-your-credit-balance))
+- Sign-up bonus credits (shown as `free_credit`; spent before purchased credits, see [Checking Your Credit Balance](#checking-your-credit-balance))
 - Basic API access
 - Pay-per-use pricing
 - Community support
@@ -308,18 +308,18 @@ curl -H "x-api-key: $SWARMS_API_KEY" \
   "credit": 12.50,
   "free_credit": 5.00,
   "referral_credits": 20.00,
-  "total_credits": 12.50
+  "total_credits": 17.50
 }
 ```
 
-Only purchased credit (`credit`) pays for API usage. `free_credit` and `referral_credits` are still returned, but they are never spent and don't count toward the \$1.00 minimum. `total_credits` equals `credit`, and it is the number checked against the \$1.00 minimum for billable routes. Top up at [cloud.swarms.world/settings](https://cloud.swarms.world/settings).
+Free credit (`free_credit`) and purchased credit (`credit`) both pay for API usage. `referral_credits` are still returned, but they are never spent and don't count toward the \$1.00 minimum. `total_credits` is `credit` plus `free_credit`, and it is the number checked against the \$1.00 minimum for billable routes. Top up at [cloud.swarms.world/settings](https://cloud.swarms.world/settings).
 
 ### Important Notes
 
 | Important Note                                                      | Description                                                                                  |
 |---------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| Minimum Balance                                                     | Billable completion endpoints require a purchased credit balance above \$1.00, checked before the request runs. Requests at or below this are rejected with a **402 Payment Required** error (`insufficient_credits`) before any work is done, even if the account holds free or referral credits. |
+| Minimum Balance                                                     | Billable completion endpoints require a credit balance (purchased plus free) above \$1.00, checked before the request runs. Requests at or below this are rejected with a **402 Payment Required** error (`insufficient_credits`) before any work is done, even if the account holds referral credits. |
 | Credits Deduction                                                   | Credits are deducted automatically after each request completes.                              |
-| Credits Usage Order                                                 | Only purchased `credit` is deducted. A charge larger than the purchased balance returns **402**. |
+| Credits Usage Order                                                 | `free_credit` is deducted first, then purchased `credit`. `referral_credits` are never deducted. A charge larger than the two together takes what is left of both. |
 | Token Counting                                                      | Most endpoints bill the tokens the model provider reports. `AgentJudge` and `ReflexionAgent` bill their agents' provider-reported tokens and fall back to the API's own count when no usage is reported. `self-consistency` and `consistency-agent` bill the API's count of the prompt × `num_samples` plus the returned outputs. The Auto Agent Builder bills the tokens the API counts on the request and the output. |
 | Pricing Updates                                                     | Provider prices change. Check `/v1/models/available` or `/v1/models/pricing` for current model prices, and `/v1/usage/costs` for the flat fees. |

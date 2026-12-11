@@ -133,7 +133,7 @@ Only nodes that answered are billed. A node that fails pays no agent fee, and it
 |-------------|-------------|
 | `400` | Bad Request - The workflow failed to build or run |
 | `401` | Unauthorized - Invalid or missing API key |
-| `402` | Payment Required - Purchased credit balance of $1.00 or less |
+| `402` | Payment Required - Credit balance (purchased plus free) of $1.00 or less |
 | `403` | Forbidden - Free-tier key; this endpoint is premium-only |
 | `422` | Validation Error - No `agents`, more than 2,000 agents, a missing or blank `task`, an edge without a `source` or `target` (or sent as a JSON array), an edge naming a node that is not one of the agents, or edges that form a cycle |
 | `429` | Too Many Requests - Rate limit exceeded |

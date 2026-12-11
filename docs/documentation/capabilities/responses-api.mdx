@@ -210,7 +210,7 @@ Errors use the OpenAI error shape, so the OpenAI SDK's exception classes work:
 |---|---|
 | 400 | An unsupported field or input item (named in the message), or a request body that fails validation (`code: "invalid_request"`) |
 | 401 | Missing or invalid API key |
-| 402 | Purchased credit balance at or below \$1.00 |
+| 402 | Credit balance at or below \$1.00 |
 | 403 | A free-tier key asked for a premium-only model |
 | 404 | Unknown model, with `code: "model_not_found"` |
 | 429 | Rate limit exceeded |
@@ -221,7 +221,7 @@ As on `/v1/chat/completions`, 401 and 402 come from the authentication layer in 
 
 ## Billing
 
-Billing, rate limits and the minimum balance are the same as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible#billing): the provider-reported input and output tokens at the model's price plus a 15% service fee, deducted after the run. The endpoint is billable, so it needs a purchased credit balance above \$1.00. See [Pricing](/docs/documentation/resources/pricing).
+Billing, rate limits and the minimum balance are the same as [`/v1/chat/completions`](/docs/documentation/capabilities/openai-compatible#billing): the provider-reported input and output tokens at the model's price plus a 15% service fee, deducted after the run. The endpoint is billable, so it needs a credit balance (purchased plus free) above \$1.00. See [Pricing](/docs/documentation/resources/pricing).
 
 ## Related
 
