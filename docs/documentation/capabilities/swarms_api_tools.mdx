@@ -273,6 +273,10 @@ The `content` field is a JSON string. Parse it in your application to get the st
 
 Use structured outputs with multiple agents in a ConcurrentWorkflow. Each agent can have its own `response_format` schema.
 
+<Note>
+`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-1` and `claude-fable-5-2` reject the forced tool call that LiteLLM uses to carry `response_format` to Anthropic. On `/v1/swarm/completions`, `/v1/swarm/batch/completions`, `/v1/graph-workflow/completions` and `/v1/batched-grid-workflow/completions`, an agent on one of these models, with or without the `anthropic/` prefix, whose `response_format` object has a `type` other than `text` returns `422` before any agent runs. The error's `loc` points at that agent, for example `["body", "agents", 1]`, and its `msg` reads `Value error, llm_args.response_format is not supported on <model_name> for an agent with no other tools.` The same applies to an agent listed in another agent's `handoffs`. The check is skipped for an agent that sets `tools_list_dictionary`, `handoffs`, an MCP field or `max_loops: "auto"`. Use another model for that agent, such as `claude-opus-5` or `gpt-5.4`.
+</Note>
+
 <Tabs>
 <Tab title="Python">
 
