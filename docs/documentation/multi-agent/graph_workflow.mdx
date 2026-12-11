@@ -135,7 +135,7 @@ Only nodes that answered are billed. A node that fails pays no agent fee, and it
 | `401` | Unauthorized - Invalid or missing API key |
 | `402` | Payment Required - Purchased credit balance of $1.00 or less |
 | `403` | Forbidden - Free-tier key; this endpoint is premium-only |
-| `422` | Validation Error - No `agents`, more than 2,000 agents, a missing or blank `task`, an edge without a `source` or `target` (or sent as a JSON array), an edge naming a node that is not one of the agents, or edges that form a cycle |
+| `422` | Validation Error - No `agents`, more than 2,000 agents, a missing or blank `task`, an edge without a `source` or `target` (or sent as a JSON array), an edge naming a node that is not one of the agents, edges that form a cycle, or an entry or end point naming no agent |
 | `429` | Too Many Requests - Rate limit exceeded |
 
 If no node produces output, the request fails with the provider's error instead of a `200`, and nothing is charged. The detail ends with "Nothing was charged.":
