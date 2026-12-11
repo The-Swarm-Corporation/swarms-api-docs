@@ -332,7 +332,7 @@ A run that sets `tasks` (an array of task strings, run one after another via `Sw
 | Code | Meaning |
 |------|---------|
 | `200` | Completion returned successfully |
-| `400` | The request parsed but can't run, for example a prompt over your tier's token limit |
+| `400` | The request parsed but can't run, for example a prompt over your tier's token limit, or an agent's prompt and task longer than its model's [context window](/docs/documentation/resources/ratelimits) (checked before any agent runs) |
 | `401` | Missing or invalid `x-api-key` |
 | `402` | Credit balance too low to run the request |
 | `403` | Model or feature restricted to premium tiers |
