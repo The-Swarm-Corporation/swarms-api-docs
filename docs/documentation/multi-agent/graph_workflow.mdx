@@ -131,7 +131,7 @@ Only nodes that answered are billed. A node that fails pays no agent fee, and it
 
 | Status Code | Description |
 |-------------|-------------|
-| `400` | Bad Request - The workflow failed to build or run |
+| `400` | Bad Request - An agent's prompt and `task` are longer than its model's [context window](/docs/documentation/resources/ratelimits) (checked before any agent runs, and nothing is charged), or the workflow failed to build or run |
 | `401` | Unauthorized - Invalid or missing API key |
 | `402` | Payment Required - Purchased credit balance of $1.00 or less |
 | `403` | Forbidden - Free-tier key; this endpoint is premium-only |
