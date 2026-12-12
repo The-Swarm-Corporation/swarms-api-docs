@@ -38,10 +38,10 @@ The following controls are implemented in the API and verifiable directly from i
 
 - Requests must include your API key in the `x-api-key` header. As a convenience for OpenAI-SDK-compatible clients, `Authorization: Bearer <key>` is also accepted and treated the same as `x-api-key`.
 - Requests missing both fail with a 401 `authentication_error` before any application logic runs.
-- The key's account must have an email address. An account without one, such as a wallet sign-in that never added an email, gets a 403 `email_required` on every `/v1` endpoint:
+- The key's account must be eligible to use the API. An account that is not gets a 403 `account_not_eligible` on every `/v1` endpoint; make sure your account profile is complete, or contact support:
 
 ```json
-{"error": {"type": "email_required", "message": "An email address is required to use the API", "detail": "This account has no email address, so it cannot use the Swarms API. Add an email at https://swarms.world/platform/account, then retry.", "status_code": 403}}
+{"error": {"type": "account_not_eligible", "message": "Account not eligible", "detail": "This account cannot use the Swarms API. Contact support at https://cloud.swarms.world if you think this is a mistake.", "status_code": 403}}
 ```
 
 

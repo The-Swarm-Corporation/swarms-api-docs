@@ -14,7 +14,7 @@ This guide provides step-by-step instructions for obtaining and configuring your
 2. Complete the registration process by providing the required information
 3. Verify your email address to activate your account
 
-**Email required**: the API only accepts requests from accounts that have an email address. If you signed in with a wallet, add an email on your [account page](https://swarms.world/platform/account) first; until then every `/v1` endpoint returns **403** with `error.type` set to `email_required`. The API picks up the new email within about 30 seconds.
+**Complete your account**: the API only accepts requests from accounts with a complete profile, including a contact email. Accounts that are not eligible get **403** with `error.type` set to `account_not_eligible` on every `/v1` endpoint. Review your [account page](https://swarms.world/platform/account), or contact support if the error persists.
 
 **Benefit**: New users automatically receive free API credits upon successful signup. Check `GET /v1/account/credits` (or the platform dashboard) for your current balance. Free credits don't pay for API usage: billable endpoints require a purchased credit balance above \$1.00 and return **402** at or below it.
 
