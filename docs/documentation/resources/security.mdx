@@ -75,6 +75,16 @@ Every response — including error responses such as 401s and 402s — carries t
 
 Billable and premium-only endpoints are checked before any work runs: billable routes require a purchased credit balance above \$1.00 (402 if not; free and referral credits don't count), and premium-only routes require an active premium subscription (403 if not). See [Pricing](/docs/documentation/resources/pricing) and [Premium Endpoints](/docs/documentation/resources/premium-endpoints).
 
+### Account Suspension
+
+A suspended account gets **403 Forbidden** on every `/v1` endpoint:
+
+```json
+{"detail": "This account has been suspended and cannot use the Swarms API. Contact support at https://cloud.swarms.world if you think this is a mistake."}
+```
+
+Accounts are suspended for abuse. One case is automatic: a request that carries an API key and asks for a path used to look for leaked server configuration or debug pages suspends that key's account at once. The request itself gets an ordinary `404 Not Found`, and the suspension applies to the account's other keys within about 30 seconds. None of these paths are part of the API, so a normal client never calls them; if you run a vulnerability scanner against `api.swarms.world`, do not give it your API key. Accounts on a premium tier are not suspended automatically.
+
 ## Security Commitment
 
 Our security certifications demonstrate our ongoing commitment to:
