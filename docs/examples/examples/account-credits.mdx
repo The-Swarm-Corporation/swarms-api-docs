@@ -270,6 +270,24 @@ Insufficient credits. Only purchased credits pay for API usage; free and referra
 Separately from the per-request charge check above, billable endpoints (`/v1/swarm/completions`, `/v1/chat/completions`, `/v1/agent/completions`, `/v1/agent/batch/completions`, and the other completion routes) require a **purchased credit balance greater than \$1.00** (`credit`, the same number as `total_credits`) before the request is even accepted. At or below \$1.00 they return `402` with `error.type` `insufficient_credits` and `error.upgrade_url` `https://cloud.swarms.world/settings`, even if the account holds free or referral credits. This is a pre-flight guard in the API key middleware, independent of what the specific request ends up costing.
 </Note>
 
+## Accounts That Have Never Paid
+
+Every `/v1` endpoint, this one included, returns `403 Forbidden` for an account that has never paid. An account counts as paid when it has a purchased credit balance above \$0, a premium tier, a current paid subscription, or a paid invoice; free and referral credits alone do not count.
+
+```json
+{
+  "error": {
+    "type": "payment_required",
+    "message": "Payment required to use the API",
+    "detail": "This account has only free credits and has not made a payment, so it cannot use the Swarms API. Purchase credits or subscribe at https://cloud.swarms.world/settings to continue. Free credits stay on the account.",
+    "status_code": 403,
+    "upgrade_url": "https://cloud.swarms.world/settings"
+  }
+}
+```
+
+After a purchase the API accepts requests within about 30 seconds.
+
 ## Use Cases
 
 ### Monitor Credit Balance
