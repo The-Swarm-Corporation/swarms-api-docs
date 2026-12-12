@@ -8,7 +8,7 @@ description: 'Find out which account an API key belongs to: its user ID, swarms.
 ## Endpoint
 
 | Property | Value |
-|----------|-------|
+| --- | --- |
 | **Method** | `GET` |
 | **Path** | `/v1/account/profile` |
 | **Base URL** | `https://api.swarms.world` |
@@ -52,7 +52,7 @@ description: 'Find out which account an API key belongs to: its user ID, swarms.
 ```
 
 | Field | Type | Description |
-|-------|------|-------------|
+| --- | --- | --- |
 | `user_id` | string | ID of the account the API key belongs to |
 | `username` | string or null | The account's marketplace username. `null` when the account has no username set |
 | `profile_url` | string or null | The public profile page, `https://swarms.world/users/<username>`. `null` when `username` is `null` |
@@ -62,6 +62,6 @@ Set a username on [swarms.world](https://swarms.world/platform/account) to get a
 ## Errors
 
 | Status | When |
-|--------|------|
+| --- | --- |
 | `401` | The API key is missing, unknown, revoked or malformed |
 | `503` | The account lookup failed. Retry after a few seconds |
