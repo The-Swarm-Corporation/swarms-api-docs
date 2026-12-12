@@ -349,4 +349,8 @@ The parsed `arguments` give you the structured result:
 | Response `content` type | JSON string | Array of tool call objects |
 | Model support | Models with native structured-output support (e.g. `gpt-4.1`, `gpt-4o`) | Any model with function calling |
 
+<Note>
+Gemini models take a single `type` per property. A nullable property written as `"type": ["string", "null"]` is rejected by Google and returns `400` with `The provider rejected the request for model '<model>': ... Proto field is not repeating, cannot start list. Nothing was charged.` Write it as `"anyOf": [{"type": "string"}, {"type": "null"}]` instead, which is sent to Gemini as a nullable string. OpenAI models accept both forms.
+</Note>
+
 Both fields can be set on the same agent. For a deeper guide to tools and function calling, see [Structured Outputs & Tools](/docs/documentation/capabilities/swarms_api_tools).
