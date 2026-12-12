@@ -1,0 +1,67 @@
+---
+title: 'Account Profile'
+description: 'Find out which account an API key belongs to: its user ID, swarms.world marketplace username and public profile link'
+---
+
+`GET /v1/account/profile` tells a caller that holds only an API key which account the key belongs to. It returns the account's user ID, its [swarms.world](https://swarms.world) marketplace username, and the link to its public profile page. No credits are charged.
+
+## Endpoint
+
+| Property | Value |
+|----------|-------|
+| **Method** | `GET` |
+| **Path** | `/v1/account/profile` |
+| **Base URL** | `https://api.swarms.world` |
+| **Authentication** | `x-api-key` header (required) |
+| **Tier** | Available on all tiers |
+| **Cost** | Free |
+
+## Quick Start
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl https://api.swarms.world/v1/account/profile \
+      -H "x-api-key: $SWARMS_API_KEY"
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    import os
+    import requests
+
+    response = requests.get(
+        "https://api.swarms.world/v1/account/profile",
+        headers={"x-api-key": os.environ["SWARMS_API_KEY"]},
+    )
+    response.raise_for_status()
+    profile = response.json()
+    print(profile["username"], profile["profile_url"])
+    ```
+  </Tab>
+</Tabs>
+
+## Response
+
+```json
+{
+  "user_id": "6a5ca266-...",
+  "username": "swarms_corp",
+  "profile_url": "https://swarms.world/users/swarms_corp"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `user_id` | string | ID of the account the API key belongs to |
+| `username` | string or null | The account's marketplace username. `null` when the account has no username set |
+| `profile_url` | string or null | The public profile page, `https://swarms.world/users/<username>`. `null` when `username` is `null` |
+
+Set a username on [swarms.world](https://swarms.world/platform/account) to get a profile link.
+
+## Errors
+
+| Status | When |
+|--------|------|
+| `401` | The API key is missing, unknown, revoked or malformed |
+| `503` | The account lookup failed. Retry after a few seconds |

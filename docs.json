@@ -117,7 +117,8 @@
               "docs/documentation/capabilities/agents_list",
               "docs/documentation/capabilities/metrics_summary",
               "docs/documentation/capabilities/job_lookup",
-              "docs/documentation/capabilities/premium_endpoints_api"
+              "docs/documentation/capabilities/premium_endpoints_api",
+              "docs/documentation/capabilities/account_profile"
             ]
           },
           {
