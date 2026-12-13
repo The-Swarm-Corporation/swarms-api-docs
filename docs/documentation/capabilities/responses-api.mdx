@@ -150,7 +150,7 @@ event: response.completed
 data: {"type":"response.completed","sequence_number":10,"response":{"id":"resp_68e3d0905428489c955cbcf815fc9520","object":"response","status":"completed","output":[...],"usage":{...}}}
 ```
 
-The run is billed before `response.completed`. If the client disconnects mid-stream, the model call stops and the tokens already streamed are billed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
+The run is billed before `response.completed`. If the client disconnects while tokens are still streaming, the model call stops and the tokens already streamed are billed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
 
 ```python
 import os
