@@ -15,6 +15,10 @@ This is the endpoint to power a usage dashboard: unique agents used, lifetime co
 - **Authentication**: Required (`x-api-key` header)
 - **Rate Limiting**: Subject to tier-based rate limits
 
+## Errors
+
+When the database lookup behind the summary fails, the endpoint returns `503` with a fixed message and can be retried in a few seconds. The raw database error is never returned to the client.
+
 ## Response Format
 
 The endpoint returns a JSON object with the following fields:
