@@ -150,11 +150,12 @@ If `auth_type` is not set explicitly, it's inferred in this order:
 
 ## `MCPOAuthConfig` fields
 
-Set `oauth` on the connection to use OAuth 2.1 instead of a static token or API key. Three flows are supported:
+Set `oauth` on the connection to use OAuth 2.1 instead of a static token or API key. The API accepts two forms:
 
-1. **`authorization_code`** (default) — the interactive browser flow from the MCP authorization spec. PKCE and RFC 7591 dynamic client registration are handled automatically, so `client_id` is optional. Tokens are cached on disk so the browser prompt only happens once.
-2. **`client_credentials`** — a headless machine-to-machine flow. Requires `client_id`/`client_secret`. The token endpoint is discovered from the server's `/.well-known/oauth-authorization-server` metadata unless `token_url` is given.
-3. **A pre-obtained `access_token`** — no flow is run; the token is sent directly as a bearer credential.
+1. **A pre-obtained `access_token`** — no flow is run; the token is sent directly as a bearer credential.
+2. **`grant_type: "client_credentials"` with an `https://` `token_url`** — a headless machine-to-machine flow. Requires `client_id`/`client_secret`. The API does not discover the token endpoint from the server's metadata, so `token_url` is required.
+
+Any other `oauth` block returns 422 `MCP oauth needs an access_token, or grant_type client_credentials with an https:// token_url; token endpoints are not discovered and the authorization_code flow is not accepted`. The interactive `authorization_code` browser flow, the schema default, cannot run on the API's servers, so set `grant_type` explicitly or send an `access_token`.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
@@ -166,7 +167,7 @@ Set `oauth` on the connection to use OAuth 2.1 instead of a static token or API 
 | `client_name` | `string` | `"Swarms Agent"` | Client name sent during dynamic client registration. |
 | `client_uri` | `string` | — | Client homepage sent during dynamic client registration. |
 | `authorization_url` | `string` | — | Explicit authorization endpoint. Discovered automatically when omitted. |
-| `token_url` | `string` | — | Explicit token endpoint. Discovered automatically when omitted. |
+| `token_url` | `string` | — | The `https://` token endpoint. Required for `client_credentials`. |
 | `access_token` | `string` | — | Pre-obtained access token. When set, no OAuth flow is performed. |
 | `refresh_token` | `string` | — | Pre-obtained refresh token, paired with `access_token`. |
 | `token_storage_path` | `string` | — | File used to cache OAuth tokens. Defaults to `~/.swarms/mcp_auth/<server>.json`. |

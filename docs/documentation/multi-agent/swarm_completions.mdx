@@ -211,7 +211,7 @@ stdio servers are not accepted: a connection with `transport: "stdio"` or a `com
 
 ### MCPOAuthConfig
 
-Three flavors are supported: the interactive `authorization_code` browser flow (PKCE and dynamic client registration handled for you, so `client_id` is optional), the headless `client_credentials` flow, or supplying a pre-obtained `access_token` so no flow runs at all.
+Two forms are accepted: a pre-obtained `access_token`, so no flow runs at all, or the headless `client_credentials` flow with an `https://` `token_url`. Any other `oauth` block returns 422: the token endpoint is not discovered, and the `authorization_code` browser flow, the schema default, is not accepted.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -223,7 +223,7 @@ Three flavors are supported: the interactive `authorization_code` browser flow (
 | `client_name` | `string` | `"Swarms Agent"` | Client name sent during dynamic registration |
 | `client_uri` | `string \| null` | — | Client homepage sent during dynamic registration |
 | `authorization_url` | `string \| null` | discovered | Explicit authorization endpoint |
-| `token_url` | `string \| null` | discovered | Explicit token endpoint |
+| `token_url` | `string \| null` | — | The `https://` token endpoint. Required for `client_credentials` |
 | `access_token` | `string \| null` | — | Pre-obtained token. When set, no OAuth flow is performed |
 | `refresh_token` | `string \| null` | — | Pre-obtained refresh token, paired with `access_token` |
 | `token_storage_path` | `string \| null` | `~/.swarms/mcp_auth/<server>.json` | Where OAuth tokens are cached |
