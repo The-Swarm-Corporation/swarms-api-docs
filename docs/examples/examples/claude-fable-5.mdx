@@ -25,7 +25,7 @@ Claude Fable 5 is one of the Swarms API's premium frontier models. It is built f
 </Info>
 
 <Warning>
-`claude-fable-5` is a **premium-only** model. A free-tier API key that requests it gets back a 403 with `"error": "Premium model access required"` and a list of `suggested_alternatives` (`claude-sonnet-5`, `gpt-5.5`, `gemini-3.5-flash`). Upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings), or use `claude-sonnet-5` — the free-tier default model — if you don't have a premium subscription.
+`claude-fable-5` is a **premium-only** model. A non-streaming `POST /v1/agent/completions` request for this model with a free-tier API key returns 403 with `detail.error` set to `Premium model access required` and a list in `detail.suggested_alternatives` (`claude-sonnet-5`, `gpt-5.5`, `gemini-3.5-flash`). Upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings), or use `claude-sonnet-5` — the free-tier default model — if you don't have a premium subscription.
 </Warning>
 
 <Note>
@@ -374,7 +374,7 @@ Every other swarm architecture takes the same `model_name`. Drop `"model_name": 
 
 <AccordionGroup>
   <Accordion title="Premium model access required">
-    You called `claude-fable-5` from a free-tier API key. The response is a 403 with `"error": "Premium model access required"` and a `suggested_alternatives` list. Either upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings) or switch `model_name` to a free-tier model such as `claude-sonnet-5`.
+    You called `claude-fable-5` from a free-tier API key. A non-streaming `POST /v1/agent/completions` request returns 403 with `detail.error` set to `Premium model access required` and a `detail.suggested_alternatives` list. Either upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings) or switch `model_name` to a free-tier model such as `claude-sonnet-5`.
   </Accordion>
   <Accordion title="Requests take longer than with other models">
     Reasoning-heavy models generally take longer on hard tasks than smaller, non-reasoning models. Raise your client `timeout`, and prefer swarm architectures that parallelize independent work (`ConcurrentWorkflow`, `MixtureOfAgents`) over long sequential chains when latency matters.

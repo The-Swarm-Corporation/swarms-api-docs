@@ -15,7 +15,7 @@ Claude Opus 4.8 is Anthropic's most capable reasoning model. It is wired into ev
 </Info>
 
 <Warning>
-`claude-opus-4-8` is a **premium-only** model. A free-tier API key that requests it gets back a 403 with `"error": "Premium model access required"` and a list of `suggested_alternatives` (`claude-sonnet-5`, `gpt-5.5`, `gemini-3.5-flash`). Upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings), or use `claude-sonnet-5` — the free-tier default model — if you don't have a premium subscription.
+`claude-opus-4-8` is a **premium-only** model. A non-streaming `POST /v1/agent/completions` request for this model with a free-tier API key returns 403 with `detail.error` set to `Premium model access required` and a list in `detail.suggested_alternatives` (`claude-sonnet-5`, `gpt-5.5`, `gemini-3.5-flash`). Upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings), or use `claude-sonnet-5` — the free-tier default model — if you don't have a premium subscription.
 </Warning>
 
 <Note>
@@ -171,7 +171,7 @@ Every other swarm architecture takes the same `model_name`. Drop `"model_name": 
 
 <AccordionGroup>
   <Accordion title="Premium model access required">
-    You called `claude-opus-4-8` from a free-tier API key. The response is a 403 with `"error": "Premium model access required"` and a `suggested_alternatives` list. Either upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings) or switch `model_name` to a free-tier model such as `claude-sonnet-5`.
+    You called `claude-opus-4-8` from a free-tier API key. A non-streaming `POST /v1/agent/completions` request returns 403 with `detail.error` set to `Premium model access required` and a `detail.suggested_alternatives` list. Either upgrade at [https://cloud.swarms.world/settings](https://cloud.swarms.world/settings) or switch `model_name` to a free-tier model such as `claude-sonnet-5`.
   </Accordion>
   <Accordion title="Where do I find pricing?">
     The Swarms API bills each model's tokens at that model's price plus a 15% service fee. At the time of writing, `claude-opus-4-8` costs $5.75 per million input tokens and $28.75 per million output tokens, fee included. Look up the current price with `GET /v1/models/pricing?model_name=claude-opus-4-8`, and see the [pricing page](/docs/documentation/resources/pricing) for how billing works.
