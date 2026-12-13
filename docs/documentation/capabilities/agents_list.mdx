@@ -39,7 +39,7 @@ The endpoint returns a JSON object containing:
   - System prompts
   - Model configurations (model name, temperature, max_tokens, etc.)
   - Tool configurations
-  - MCP integrations
+  - MCP integrations. A server's credentials are never returned: `api_key`, `authorization_token`, `headers`, `oauth` and `env` read `"[redacted]"` when they were set, so send them again when you reuse the configuration
   - Other agent-specific settings
   - `last_used`: when a request last used that agent name
 - **`timestamp`**: An ISO 8601 UTC timestamp indicating when the list was generated

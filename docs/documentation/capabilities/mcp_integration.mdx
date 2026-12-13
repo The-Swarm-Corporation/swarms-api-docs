@@ -176,6 +176,8 @@ Set `oauth` on the connection to use OAuth 2.1 instead of a static token or API 
 
 ## Credentials
 
+The API uses a server's credentials for the request and does not keep them. In the stored request, and in [`GET /v1/agents/list`](/docs/documentation/capabilities/agents_list), `api_key`, `authorization_token`, `headers`, `oauth` and `env` read `"[redacted]"`.
+
 Send tokens, API keys and OAuth secrets as literal values in the request. A string anywhere in an MCP entry that starts with `env:` or `${` (an environment variable reference such as `"env:MY_VAR"` or `"${MY_VAR}"`) returns 422, because it would be read from the API server's environment, not yours:
 
 ```
