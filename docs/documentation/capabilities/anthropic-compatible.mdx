@@ -193,6 +193,7 @@ Errors from this endpoint use the Anthropic error shape, so the Anthropic SDK's 
 | 402 | `billing_error` | The charge for the run is larger than your purchased credit balance |
 | 403 | `permission_error` | A free-tier key asked for a premium-only model |
 | 404 | `not_found_error` | Unknown model |
+| 405 | `invalid_request_error` | The wrong HTTP method, e.g. `GET /v1/messages`. The `Allow` header names the method the route takes |
 | 429 | `rate_limit_error` | Rate limit exceeded |
 | 500, 502 | `api_error` | Internal error, or the model provider failed (nothing is charged) |
 
