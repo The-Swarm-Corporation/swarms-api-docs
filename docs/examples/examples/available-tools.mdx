@@ -143,7 +143,7 @@ Enable a tool on an agent by adding its name to the top-level `tools_enabled` fi
 | Tool | Description | Billed As |
 |------|-------------|-----------|
 | `auto_search` | Web search powered by Exa, used to ground agent responses in current information | $0.04 once per request, included in the run's `usage.total_cost` |
-| `web_scraper` | Fetches and formats the content of a URL for the agent to read | Free (only tokens are billed) |
+| `web_scraper` | Fetches and formats the content of a public `http://` or `https://` URL for the agent to read | Free (only tokens are billed) |
 
 <Note>
 Only `auto_search` carries a fee: $0.04 once per request that enables it, however many searches the agent runs (including none). `web_scraper` is free; the content it fetches is billed as ordinary tokens at the agent's model price. See [Pricing](/docs/documentation/resources/pricing) for the current `search_cost`.

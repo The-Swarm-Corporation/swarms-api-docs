@@ -36,7 +36,9 @@ The API ships exactly two built-in tools. Enable them by name in the `tools_enab
 | Tool | What it does |
 |------|--------------|
 | `auto_search` | Runs a web search and returns results the agent can reason over. |
-| `web_scraper` | Fetches and formats the content of a URL. |
+| `web_scraper` | Fetches and formats the content of a public `http://` or `https://` URL. |
+
+`web_scraper` only fetches pages on the public internet. A URL with another scheme, or one that points or redirects to a private, loopback or link-local address, is not fetched: the agent receives a `Failed to scrape` message as the tool result and the request still returns 200. It follows up to five redirects.
 
 Fetch the live catalog of built-in tool names at any time:
 
