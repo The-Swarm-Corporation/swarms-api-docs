@@ -58,10 +58,10 @@ Since HeavySwarm manages its own agents, it uses dedicated parameters at the swa
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `heavy_swarm_max_loops` | `integer` | `1` | Number of times the whole pipeline (question generation, parallel workers, synthesis) runs. Each iteration after the first builds on the previous one's results. |
+| `heavy_swarm_max_loops` | `integer` | `1` | Number of times the whole pipeline (question generation, parallel workers, synthesis) runs. Each iteration after the first builds on the previous one's results. At least `1`; `0`, a negative number or `null` returns 422. |
 | `heavy_swarm_question_agent_model_name` | `string` | `"gpt-5.4"` | Model used for the question generation phase. This agent decomposes the task into specialized questions. |
 | `heavy_swarm_worker_model_name` | `string` | `"claude-sonnet-5"` | Model used for all five specialized worker agents (Research, Analysis, Alternatives, Verification, Synthesis). |
-| `heavy_swarm_variant` | `string` | `"default"` | Which agent variant to run. One of `"default"`, `"medium"`, or `"heavy"`. |
+| `heavy_swarm_variant` | `string` | `"default"` | Which agent variant to run. One of `"default"`, `"medium"`, or `"heavy"`. Omit it for `"default"`; `null` returns 422. |
 
 `heavy_swarm_variant` swaps the entire worker roster, not just a setting:
 
