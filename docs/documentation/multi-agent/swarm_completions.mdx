@@ -74,7 +74,7 @@ These only take effect for their corresponding `swarm_type`. Sending them with a
 | `council_judge_model_name` | `string \| null` | `"gpt-5.4"` | `CouncilAsAJudge` | Model used by the dimension judges. The aggregator that writes the final ruling always runs on `gpt-5.4` |
 | `chairman_model` | `string \| null` | `"gpt-5.1"` | `LLMCouncil` | Model used by the chairman that synthesizes the council's responses |
 | `director_model_name` | `string \| null` | `"gpt-5.4"` | `HierarchicalSwarm` | Model used by the director/overseer that decomposes and delegates |
-| `director_settings` | `object \| null` | `{}` | `HierarchicalSwarm` | Settings for the director agent. Accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` and `max_tokens` (1 to 128000). Any other key returns a `422` |
+| `director_settings` | `object \| null` | `{}` | `HierarchicalSwarm` | Settings for the director agent. Accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` (0 to 1) and `max_tokens` (1 to 128000). Any other key returns a `422` |
 
 ### Swarm Types
 
@@ -126,7 +126,7 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 |-----------|------|---------|-------------|-------------|
 | `max_tokens` | `integer \| null` | `16000` | **min 1** | Maximum tokens the agent may generate |
 | `temperature` | `number \| null` | — | **0 to 2** | Randomness control. If omitted, no temperature is sent and the provider's default applies |
-| `top_p` | `number \| null` | — | — | The `top_p` value passed to the model |
+| `top_p` | `number \| null` | — | **0 to 1** | The `top_p` value passed to the model |
 | `llm_args` | `object \| null` | — | listed keys only | Sampling arguments: `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `stop`, `seed`, `logit_bias`, `response_format`. Any other key returns a `422` |
 | `dynamic_temperature_enabled` | `boolean \| null` | `false` | — | Let the agent adjust its own temperature based on the task |
 | `auto_generate_prompt` | `boolean \| null` | `false` | — | Have the agent write its own prompt from the task requirements |
@@ -156,7 +156,7 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 |-----------|------|---------|-------------|
 | `reasoning_enabled` | `boolean \| null` | `false` | Enable extended reasoning for this agent |
 | `reasoning_effort` | `string \| null` | — | One of `minimal`, `low`, `medium`, `high`, `none`, `xhigh`, `ultra`, `max`. `max` is the deepest tier and needs no beta header |
-| `thinking_tokens` | `integer \| null` | — | Tokens budgeted for thinking |
+| `thinking_tokens` | `integer \| null` | — | Tokens budgeted for thinking, at least 1 |
 
 <Warning>
 At `xhigh` and above, pair `reasoning_effort` with a large `max_tokens` so the model has room to both think and answer. A low `max_tokens` at high effort produces truncated or empty output.
