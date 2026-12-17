@@ -109,19 +109,19 @@ Every MCP server must be an `https://` URL; other URLs and stdio servers return 
 
 ### Output Parameters
 
-The endpoint returns a `SwarmCompletion` object with the following parameters:
+The endpoint returns a `SwarmCompletion` object with the following parameters. Every field is always present in a successful response to a request without `stream: true`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `job_id` | `string` | The unique identifier for the swarm completion. |
-| `status` | `string` | The status of the swarm completion. |
-| `swarm_name` | `string` | The name of the swarm. |
-| `description` | `string` | The description of the swarm. |
-| `swarm_type` | `string` | The type of the swarm. |
+| `job_id` | `string \| null` | The unique identifier for the swarm completion. |
+| `status` | `string \| null` | The status of the swarm completion. |
+| `swarm_name` | `string \| null` | The name of the swarm. |
+| `description` | `string \| null` | The description of the swarm. |
+| `swarm_type` | `string \| null` | The type of the swarm. |
 | `output` | `any` | The output of the swarm. Can be a string, array, or object depending on the swarm type — every architecture runs through a `SwarmRouter` with `output_type` forced to `"dict"` server-side, so in practice `output` is typically a list of `{"role": ..., "content": ...}` turns. |
-| `number_of_agents` | `integer` | The number of agents in the swarm, counted from the request's `agents` array (`0` for `HeavySwarm` runs that supply no agents). |
-| `execution_time` | `number` | The execution time of the swarm in seconds. |
-| `usage` | `object` | Usage statistics: `input_tokens`, `output_tokens`, `total_tokens`, `total_cost` and a `billing_info` cost breakdown. |
+| `number_of_agents` | `integer \| null` | The number of agents in the swarm, counted from the request's `agents` array (`0` for `HeavySwarm` runs that supply no agents). |
+| `execution_time` | `number \| null` | The execution time of the swarm in seconds. |
+| `usage` | `object \| null` | Usage statistics: `input_tokens`, `output_tokens`, `total_tokens`, `total_cost` and a `billing_info` cost breakdown. |
 | `tasks` | `array[string] \| null` | Echoes the request's `tasks` back so results can be matched to what was sent. Always present, `null` when the request did not set `tasks`. |
 | `messages` | `array[object] \| object \| null` | Echoes the request's `messages` back. Always present, `null` when the request did not set `messages`. |
 

@@ -136,13 +136,15 @@ Run the script to check your current rate limits and API health status.
 }
 ```
 
+Every field below is always present in a successful response.
+
 | Field | Type | Description |
 |-------|------|--------------|
 | `success` | boolean | Whether the request succeeded |
-| `rate_limits` | object | `minute`, `hour`, `day` windows, each with `count`, `limit`, `exceeded`, `remaining`, `reset_time` |
-| `limits` | object | The configured limits for your tier: `maximum_requests_per_minute`, `maximum_requests_per_hour`, `maximum_requests_per_day`, `tokens_per_agent` |
-| `tier` | string | Your current subscription tier: `free` or `premium` |
-| `timestamp` | string | ISO timestamp when this snapshot was generated |
+| `rate_limits` | object or null | `minute`, `hour`, `day` windows, each with `count`, `limit`, `exceeded`, `remaining`, `reset_time` |
+| `limits` | object or null | The configured limits for your tier: `maximum_requests_per_minute`, `maximum_requests_per_hour`, `maximum_requests_per_day`, `tokens_per_agent` |
+| `tier` | string or null | Your current subscription tier: `free` or `premium` |
+| `timestamp` | string or null | ISO timestamp when this snapshot was generated |
 
 <Note>
 Default limits by tier (`api/schemas.py` `RateLimitsFreeTier` / `RateLimitsPremiumTier`):
