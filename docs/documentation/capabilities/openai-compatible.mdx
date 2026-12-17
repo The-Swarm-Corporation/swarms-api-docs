@@ -87,7 +87,7 @@ When `content` is an array, each element is a content part:
 {"type": "image_url", "image_url": {"url": "https://example.com/photo.jpg"}}
 ```
 
-The `url` field accepts both HTTPS URLs and base64-encoded data URIs (`data:image/png;base64,...`).
+The `url` field accepts HTTPS URLs, base64-encoded data URIs (`data:image/png;base64,...`) and raw base64 PNG, JPEG, GIF or WEBP data. Any other value, such as an `http://` URL or base64 of another format, returns 422 `invalid_request_error` with the message `Images must be https:// URLs, data:image URIs or base64 PNG, JPEG, GIF or WEBP data.`
 
 Image parts from every message are attached to the run, including images in earlier turns, and each one is billed \$0.02 on every request. Resending a chat history that contains images bills those images again.
 
