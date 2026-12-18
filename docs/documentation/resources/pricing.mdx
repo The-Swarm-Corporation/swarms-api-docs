@@ -154,6 +154,7 @@ The run is logged with `cut_off: true` and the output streamed so far. Fetch it 
 | **Auto Agent Builder** | \$0.01 per request, however many agents it generates | Auto Agent Builder |
 | **Image** | \$0.02 per image, counted across `img` and `imgs` | Agent completions |
 | **Exa Search tool** | \$0.04 per request that enables `auto_search`, however many searches the agent runs | Agent completions |
+| **Web search** | \$0.04 per search the run makes; failed searches are free | Advanced Research |
 
 MCP servers and the `web_scraper` tool have no fee: only the tokens the agent uses are billed.
 
@@ -169,6 +170,7 @@ On OpenRouter free models the tokens and the agent cost are \$0, but the image a
 | Batched Grid Workflow | \$0.01 per agent (agents on free models excepted) plus each agent's tokens at its own model. No night-time discount. |
 | Reasoning Agents | Tokens at the request's `model_name`; `self-consistency` input is billed once per sample. No per-agent fee, no night-time discount. |
 | Auto Agent Builder | \$0.01 per request plus tokens at the builder's model. |
+| Advanced Research | Every agent call's tokens at its own model, plus \$0.04 per web search. Billed once when the run ends, including a run that fails partway. No per-agent fee, no night-time discount. See [Advanced Research](/docs/documentation/capabilities/advanced-research). |
 | Decision Models | Tokens at each decision model's own price, listed by `GET /v1/decision/models`. See [Decision Models](/docs/documentation/capabilities/decision-models). |
 
 Some swarm types build agents of their own: the HierarchicalSwarm director, the MajorityVoting consensus agent, the CouncilAsAJudge aggregator and the LLMCouncil chairman. Their tokens are billed too, each at its own model, but the \$0.01 agent cost counts only the agents in your request. HeavySwarm builds all of its agents itself, so its tokens are priced at `heavy_swarm_worker_model_name`.
