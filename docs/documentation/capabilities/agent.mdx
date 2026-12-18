@@ -1344,12 +1344,12 @@ The 4xx and 503 errors above are returned before the agent runs, so nothing is c
 
 ### Provider errors
 
-When the model provider fails the call, the API returns the provider's reason instead of an empty result. Nothing is charged:
+When the model provider fails the call, the API returns the provider's reason, whether the run came back empty or the failure was raised during the run, instead of a `500`. In `/v1/agent/batch/completions` the same status and message appear in that request's result entry. Nothing is charged:
 
 | Status | When | Message |
 |--------|------|---------|
 | `404` | The provider does not serve the model | `The provider does not serve model '<model>': <provider reason>. Nothing was charged.` |
-| `400` | The provider rejected the request (decommissioned model, unsupported parameter, context too long) | `The provider rejected the request for model '<model>': <provider reason>. Nothing was charged.` |
+| `400` | The provider rejected the request (decommissioned model, unsupported parameter, context too long, a `response_format` schema the model can't take) | `The provider rejected the request for model '<model>': <provider reason>. Nothing was charged.` |
 | `429` | The provider is rate limiting the model | `The provider is rate limiting model '<model>'. Retry shortly. Nothing was charged.` |
 | `502` | Any other provider failure (outage, timeout) | `The provider for model '<model>' failed (<ErrorType>). Retry, or use another model. Nothing was charged.` |
 
