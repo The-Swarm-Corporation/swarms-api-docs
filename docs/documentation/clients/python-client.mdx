@@ -481,7 +481,7 @@ graph = requests.post(
 )
 
 # Batched grid workflow — POST /v1/batched-grid-workflow/completions (premium)
-# Agent i runs task i, so the two lists must be the same length (otherwise 400).
+# Agent i runs task i, so the two lists must be the same length (otherwise 422).
 grid = requests.post(
     f"{BASE_URL}/v1/batched-grid-workflow/completions",
     headers=HEADERS,
