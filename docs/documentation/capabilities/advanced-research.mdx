@@ -1,0 +1,229 @@
+---
+title: 'Advanced Research'
+description: 'Run multi-agent web research in the background and fetch the cited report when it is done'
+---
+
+<Info>
+Advanced Research is a premium-only feature, on Pro and Ultra plans. A free-tier key gets `403` when it starts a job. See [Premium Endpoints](/docs/documentation/resources/premium-endpoints).
+</Info>
+
+Advanced Research answers one research question with a cited report. It runs the orchestrator-worker pattern from Anthropic's multi-agent research system, as implemented in [AdvancedResearch](https://github.com/The-Swarm-Corporation/AdvancedResearch):
+
+1. A **lead researcher** judges how much effort the question needs and plans 1 to `max_subagents` subtasks, each with its own objective and search queries.
+2. **Search subagents** run in parallel. Each searches the web, reads the results and records findings that cite numbered sources, and can ask for narrower follow-up searches, for up to `worker_search_rounds` rounds.
+3. The lead researcher **writes the report** from the findings and decides whether any gap would change the answer. If one would, it plans another round for just those gaps, up to `max_loops` rounds.
+4. A **citation agent** checks every claim against the source text, and the report ends with a References section listing the sources it cites.
+
+The models are fixed: the lead researcher runs on `openrouter/google/gemini-4-neon` (Gemini 4 Neon) and the search subagents on `openrouter/deepseek/deepseek-v4.1-flash-1017` (DeepSeek V4.1 Flash). You can't change them.
+
+A run makes many model calls and web searches and usually takes 15 seconds to a few minutes, so it runs as a **background job**: you submit it, get a `job_id` back at once, and then fetch the result later or wait for it to finish.
+
+## Endpoints
+
+| Method | URL | What it does |
+| ------ | --- | ------------ |
+| `POST` | `/v1/advanced-research/completions` | Starts a research job. Returns `202` with the queued job and its `job_id`. |
+| `GET` | `/v1/advanced-research/completions/{job_id}` | Returns the job: its status while it runs, and its report, sources and usage once it ends. Add `?wait=N` to wait up to `N` seconds for it to finish. |
+| `GET` | [`/v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) | Returns the finished result, stored like every other completion. |
+
+Both Advanced Research endpoints need the `x-api-key` header and are subject to your tier's rate limits. Starting a job needs a premium plan and the same \$1.00 minimum balance as the other billable endpoints. Fetching a job needs neither, so a job you started stays readable.
+
+## Start a job
+
+### Request body
+
+| Field | Type | Default | Description |
+| ----- | ---- | ------- | ----------- |
+| `query` | string | required | The research question, 1 to 20,000 characters. |
+| `max_loops` | integer | `1` | Most research rounds, 1 to 3. The lead researcher stops early when no gap is worth another round. |
+| `max_subagents` | integer | `5` | Most search subagents per round, 1 to 5. The lead researcher uses fewer for simple questions. |
+| `worker_search_rounds` | integer | `2` | Search rounds per subagent, 1 to 3: its planned searches, then the follow-ups it asks for. Each round runs up to 3 searches. |
+| `director_max_tokens` | integer | `943718` | Most output tokens for each of the lead researcher's calls, 256 to 943,718, the model's maximum. The model's reasoning counts toward it, so a low value can end a call before it writes the report. The planning call is capped at 2,000. |
+
+The search subagents always get their model's maximum, 943,718 output tokens.
+
+A value outside these limits returns `422`, a free-tier key returns `403`, and a query too long for the lead researcher's model returns `400`, before any work starts or anything is charged.
+
+```bash
+curl -X POST https://api.swarms.world/v1/advanced-research/completions \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What is the capital of Australia and when did it become the capital?",
+    "max_subagents": 1,
+    "worker_search_rounds": 1
+  }'
+```
+
+### Response: `202 Accepted`
+
+```json
+{
+  "job_id": "advanced-research-23794456e6883ae19d722e885be5e65a",
+  "status": "queued",
+  "query": "What is the capital of Australia and when did it become the capital?",
+  "sources": [],
+  "outputs": [],
+  "created_at": "2026-12-18T20:15:43.881202+00:00"
+}
+```
+
+## Fetch or wait for the result
+
+`GET /v1/advanced-research/completions/{job_id}` returns the job as it is now. Its `status` moves through:
+
+| Status | Meaning |
+| ------ | ------- |
+| `queued` | Submitted and waiting for a worker. |
+| `running` | Researching. `started_at` is set. |
+| `success` | Done. `report`, `sources`, `outputs` and `usage` are set. |
+| `failed` | Stopped early. `error` says why, `outputs` shows how far it got, and `usage` shows what the run used and was charged. |
+
+To wait for the job instead of polling, pass `wait`: the request holds for up to that many seconds and answers as soon as the job ends. If the job is still running when the wait runs out, you get its current status, so call again to keep waiting.
+
+| Query parameter | Type | Default | Description |
+| --------------- | ---- | ------- | ----------- |
+| `wait` | integer | `0` | Seconds to wait for the job to finish, 0 to 25. |
+
+```bash
+curl "https://api.swarms.world/v1/advanced-research/completions/advanced-research-23794456e6883ae19d722e885be5e65a?wait=25" \
+  -H "x-api-key: $SWARMS_API_KEY"
+```
+
+### Response: a finished job
+
+```json
+{
+  "job_id": "advanced-research-23794456e6883ae19d722e885be5e65a",
+  "status": "success",
+  "query": "What is the capital of Australia and when did it become the capital?",
+  "report": "## Answer\n\nThe capital of Australia is **Canberra**, and it was officially named the capital on **12 March 1913** [1][3][4]. ...\n\n## References\n\n[1] Canberra, the Seat of Government | National Capital Authority. https://www.nca.gov.au/education/canberras-history/canberra-seat-government\n...",
+  "sources": [
+    {
+      "number": 1,
+      "title": "Canberra, the Seat of Government | National Capital Authority",
+      "url": "https://www.nca.gov.au/education/canberras-history/canberra-seat-government",
+      "published_date": ""
+    }
+  ],
+  "outputs": [
+    {
+      "role": "human",
+      "content": "What is the capital of Australia and when did it become the capital?",
+      "timestamp": "2026-12-18T20:15:43.883012"
+    },
+    {
+      "role": "Director-Agent",
+      "content": {
+        "complexity": "simple",
+        "strategy": "One subagent confirms the capital and the date it officially became the capital.",
+        "subtasks": [
+          {
+            "objective": "Find Australia's capital and the date it officially became the capital.",
+            "search_queries": ["capital of Australia", "when did Canberra become the capital of Australia"],
+            "output_format": "The capital, the date, and citations to official sources.",
+            "boundaries": "Only the capital and its founding date; no tourism information."
+          }
+        ]
+      },
+      "timestamp": "2026-12-18T20:15:46.210448"
+    },
+    {
+      "role": "Worker-Search-Agent-1",
+      "content": {
+        "objective": "Find Australia's capital and the date it officially became the capital.",
+        "findings": "Canberra is the capital of Australia [1]. It was officially named on 12 March 1913 [3][4]. ...",
+        "key_facts": ["Canberra was named the capital on 12 March 1913 [3][4]."],
+        "searches": ["capital of Australia", "when did Canberra become the capital of Australia"]
+      },
+      "timestamp": "2026-12-18T20:15:52.004817"
+    },
+    {
+      "role": "Citation-Agent",
+      "content": "## Answer\n\nThe capital of Australia is **Canberra** ...",
+      "timestamp": "2026-12-18T20:15:57.301264"
+    }
+  ],
+  "usage": {
+    "input_tokens": 10076,
+    "output_tokens": 1411,
+    "total_tokens": 11487,
+    "search_count": 3,
+    "search_cost": 0.12,
+    "total_cost": 0.135992
+  },
+  "created_at": "2026-12-18T20:15:43.881202+00:00",
+  "started_at": "2026-12-18T20:15:43.882265+00:00",
+  "finished_at": "2026-12-18T20:15:57.314523+00:00",
+  "execution_time": 13.432
+}
+```
+
+| Field | Description |
+| ----- | ----------- |
+| `report` | The report in Markdown, with `[n]` citations and a References section. |
+| `sources` | The sources the report cites, by citation number: `number`, `title`, `url` and `published_date` (YYYY-MM-DD, or empty when unknown). |
+| `outputs` | The run's conversation, in order: the query (`human`), the lead researcher's plan for each round (`Director-Agent`), each search subagent's findings (`Worker-Search-Agent-1`, `Worker-Search-Agent-2`, ...) and the final cited report (`Citation-Agent`). Each entry has `role`, `content` (text, or an object for a plan or findings) and `timestamp`. A job that fails partway returns the conversation up to where it stopped. |
+| `usage` | Tokens over every agent call, the web searches made, and the total charged. |
+| `error` | Why the job failed, when `status` is `failed`. |
+| `execution_time` | Seconds the run took. |
+
+A job you can't see, because it doesn't exist or belongs to another account, returns `404`. Jobs are kept for 24 hours here; the finished result stays available from [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) after that.
+
+## Python example
+
+```python
+import os
+import time
+
+import requests
+
+BASE_URL = "https://api.swarms.world"
+HEADERS = {"x-api-key": os.environ["SWARMS_API_KEY"]}
+
+job = requests.post(
+    f"{BASE_URL}/v1/advanced-research/completions",
+    headers=HEADERS,
+    json={
+        "query": "Compare the main approaches to grid-scale energy storage.",
+        "max_loops": 2,
+    },
+).json()
+
+while job["status"] not in ("success", "failed"):
+    job = requests.get(
+        f"{BASE_URL}/v1/advanced-research/completions/{job['job_id']}",
+        headers=HEADERS,
+        params={"wait": 25},
+    ).json()
+
+if job["status"] == "success":
+    print(job["report"])
+else:
+    print("Research failed:", job["error"])
+print(f"Cost: ${job['usage']['total_cost']:.4f}")
+```
+
+## Pricing
+
+A run is billed once, when it ends:
+
+- **Tokens**: every agent call's input and output tokens at its own model's price, plus the service fee, as on the other endpoints. See [Pricing](/docs/documentation/resources/pricing), or each model's current price from `GET /v1/models/pricing?model_name=openrouter/google/gemini-4-neon`.
+- **Web searches**: \$0.04 per search the run makes. Searches that fail are not charged.
+
+A run that fails partway is charged for the tokens and searches it used before it stopped, and its `usage` shows that charge. The number of searches depends on the question: each subagent runs up to 3 searches per round, so `max_subagents`, `worker_search_rounds` and `max_loops` set the upper bound.
+
+## Status codes
+
+| Status | Meaning |
+| ------ | ------- |
+| `202` | Job started (submit). |
+| `200` | The job (fetch). |
+| `400` | The query is too long for the lead researcher's model, or over your tier's prompt limit (submit). |
+| `401` | Missing or invalid API key. |
+| `402` | Credit balance at or below the \$1.00 minimum (submit). |
+| `403` | Your plan isn't premium: Advanced Research is premium-only (submit). |
+| `404` | No job with that id on your account (fetch), or a research model is unavailable right now (submit). |
+| `422` | A field outside its limits, or `wait` over 25. |
+| `429` | Rate limit exceeded. |
+| `503` | Web search is unavailable, or the job could not be looked up right now. Retry shortly. |
