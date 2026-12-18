@@ -134,7 +134,7 @@ event: message_stop
 data: {"type":"message_stop"}
 ```
 
-The run is billed before `message_delta`, which carries the stop reason and the billed `usage`. If the client disconnects mid-stream, the model call stops and the tokens already streamed are billed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
+The run is billed before `message_delta`, which carries the stop reason and the billed `usage`. If the client disconnects while tokens are still streaming, the model call stops and the tokens already streamed are billed; see [Streams that end early](/docs/documentation/resources/pricing#streams-that-end-early).
 
 ```python
 import os
