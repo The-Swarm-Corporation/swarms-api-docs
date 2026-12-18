@@ -588,6 +588,7 @@ A failed agent is reported in place. The other agents' outputs are still returne
 - If one or more agents fail (e.g. a provider error), the response is a `200` with `status: "partial"`, and each failed agent's slot in `outputs` is `{"error": "<ExceptionType>: <message>"}` instead of its output. The run is billed as usual: every agent's tokens plus `cost_per_agent` for every agent, including the failed ones.
 - If every agent fails, the request returns `502` and nothing is charged.
 - If `agent_completions` or `tasks` is missing, the two differ in length, or agent construction fails, the whole request fails with a single `400` before any agent runs, and nothing is charged. The `detail` of a run-time error starts with `"BatchedGridWorkflowCompletionError: "`.
+- If an agent's prompt and its own task are longer than that agent's model's [context window](/docs/documentation/resources/ratelimits), the whole request fails with a `422` before any agent runs, and nothing is charged.
 
 One of two agents failed:
 ```json
@@ -652,7 +653,7 @@ The API returns standard HTTP status codes:
 - **401**: Unauthorized (invalid API key)
 - **402**: Payment required (insufficient credits)
 - **403**: Forbidden (account is not on a premium tier)
-- **422**: Validation error (`agent_completions` or `tasks` has more than 50 entries, two agents share an `agent_name`, `max_loops` is outside 1-50, or `imgs` is a non-empty list)
+- **422**: Validation error (`agent_completions` or `tasks` has more than 50 entries, two agents share an `agent_name`, `max_loops` is outside 1-50, `imgs` is a non-empty list, or an agent's prompt and task are longer than its model's context window)
 - **502**: Every agent failed; nothing was charged
 - **500**: Server error
 
