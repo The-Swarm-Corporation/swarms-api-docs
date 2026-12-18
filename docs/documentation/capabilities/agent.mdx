@@ -1327,6 +1327,7 @@ The API returns appropriate HTTP status codes and error messages:
 - **429 Too Many Requests**: Rate limit exceeded
 - **500 Internal Server Error**: Server-side processing errors
 - **503 Service Unavailable**: `Unable to verify your subscription status. Retry in a few seconds.`, when a premium-only model is requested and the subscription lookup fails. Retry; it is not a tier answer
+- **503 Service Unavailable**: `Failed to retrieve credit balance. Try again shortly.`, when the credit balance can't be read before the run. Retry; it says nothing about your balance
 
 The 4xx and 503 errors above are returned before the agent runs, so nothing is charged. A `422` from schema validation has this shape:
 
