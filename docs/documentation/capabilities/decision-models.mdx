@@ -186,7 +186,7 @@ On 2026-12-07 the list had five models: the TypeSafe models `jev-latest`, `jev-p
 ### Billing
 
 - A request costs `input_tokens × input_cost_per_1m / 1,000,000`, plus the same for output tokens. No night-time or other discount applies.
-- You're charged only after the model answers. A request that fails, including an unknown model or a provider error, is not charged.
+- You're charged only after the model answers. A request that fails, including an unknown model or a provider error, is not charged. The exception is a `503` or `504` from a service the request depends on, which may or may not have been charged (see [Errors](#errors)).
 - Your purchased credit balance must be above the \$1.00 minimum, as on the other completion endpoints.
 - Decision completions count toward your [rate limits](/docs/documentation/resources/ratelimits) like other completions.
 
@@ -201,6 +201,8 @@ On 2026-12-07 the list had five models: the TypeSafe models `jev-latest`, `jev-p
 | `422` | Invalid request body | Validation errors: for example an unknown question `type`, empty `questions`, a `score` with no levels, a `noul` `criteria` key other than `true` or `false`, or `/v1/systemone` without `model` |
 | `429` | Rate limit exceeded | |
 | `502` | The decision model provider is unavailable | Retry shortly |
+| `503` | The connection to a service the request depends on failed, for example our database refused or dropped it while the charge was recorded. The request may or may not have been charged | `{"detail": "A service this request depends on is unavailable."}` |
+| `504` | A service the request depends on timed out, for example our database while the charge was recorded. The request may or may not have been charged | `{"detail": "A service this request depends on timed out."}` |
 
 A `422` for an unknown question type, from production:
 
