@@ -26,9 +26,9 @@ Rate-limited responses include these headers:
 | `X-RateLimit-Remaining-Hour` | integer | Requests remaining in the current hour window |
 | `X-RateLimit-Limit-Day` | integer | Maximum requests allowed per day for your tier |
 | `X-RateLimit-Remaining-Day` | integer | Requests remaining in the current day window |
-| `X-RateLimit-Reset` | unix timestamp | When the current minute window resets (seconds since epoch) |
+| `X-RateLimit-Reset` | unix timestamp | When the minute window next has room for a request (seconds since epoch). Equal to the current time while `X-RateLimit-Remaining-Minute` is above 0 |
 | `X-RateLimit-Tier` | string | Your current tier: `free` or `premium` |
-| `Retry-After` | integer | Seconds until the rate limit resets. **Only present on 429 responses.** |
+| `Retry-After` | integer | Seconds until every exceeded window has room again. Windows slide, so this is often far shorter than the window length. **Only present on 429 responses.** |
 
 ---
 
