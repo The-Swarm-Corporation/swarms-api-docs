@@ -144,8 +144,8 @@ A request that breaks one of these rules gets a 400 `invalid_request_error`.
 
 | Field | Type | Description |
 |---|---|---|
-| `prompt_tokens` | `integer` | Input tokens the model provider reported, summed over every model call the agent made |
-| `completion_tokens` | `integer` | Output tokens the model provider reported, summed the same way |
+| `prompt_tokens` | `integer` | Input tokens billed, as the model provider reported them, summed over every model call the agent made. When the provider reports none, our own count of the prompt |
+| `completion_tokens` | `integer` | Output tokens billed, as the model provider reported them, summed the same way |
 | `total_tokens` | `integer` | Sum of `prompt_tokens` and `completion_tokens` |
 
 ### Example Response
@@ -1161,7 +1161,7 @@ Usage is metered and billed identically to the native `/v1/agent/completions` en
 - **Price** is the requested model's own price per 1M input and output tokens plus a 15% service fee. Look it up with `GET /v1/models/pricing?model_name=<model>` or in the `pricing` object on `GET /v1/models`; see [Pricing](/docs/documentation/resources/pricing)
 - **Images** cost \$0.02 each, counted across every message in the request, earlier turns included, so resending a history with images bills them again
 - **Credits are deducted** automatically after each completion
-- The `usage` field in the response shows the provider-reported tokens that were billed. Image fees are not in `usage`
+- The `usage` field in the response shows the billed tokens. They are the provider's counts, or our count of the prompt when the provider reports none. Image fees are not in `usage`
 - `/v1/chat/completions` is billable: it requires a purchased credit balance greater than \$1.00, or the request is rejected with 402 before the agent runs
 
 Check your balance anytime with `GET /v1/account/credits`.
