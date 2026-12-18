@@ -69,7 +69,7 @@ These only take effect for their corresponding `swarm_type`. Sending them with a
 | `rearrange_flow` | `string \| null` | — | `AgentRearrange` | How tasks flow between agents. `->` is a handoff, a comma runs agents in parallel within a step. **Required** for this type, and every name must be the `agent_name` of one of the agents; otherwise `422` |
 | `heavy_swarm_question_agent_model_name` | `string \| null` | `"gpt-5.4"` | `HeavySwarm` | Model backing the question-generation agent |
 | `heavy_swarm_worker_model_name` | `string \| null` | `"claude-sonnet-5"` | `HeavySwarm` | Model backing the four worker agents |
-| `heavy_swarm_max_loops` | `integer \| null` | `1` | `HeavySwarm` | How many times the whole HeavySwarm pipeline runs |
+| `heavy_swarm_max_loops` | `integer` | `1` | `HeavySwarm` | How many times the whole HeavySwarm pipeline runs. From `1` to `50`; a value outside that range or `null` returns 422 |
 | `heavy_swarm_variant` | `string \| null` | `"default"` | `HeavySwarm` | Agent variant to run. One of `"default"`, `"medium"`, `"heavy"` |
 | `council_judge_model_name` | `string \| null` | `"gpt-5.4"` | `CouncilAsAJudge` | Model used by the dimension judges. The aggregator that writes the final ruling always runs on `gpt-5.4` |
 | `chairman_model` | `string \| null` | `"gpt-5.1"` | `LLMCouncil` | Model used by the chairman that synthesizes the council's responses |

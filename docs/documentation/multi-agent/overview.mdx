@@ -45,7 +45,7 @@ The request body uses the `SwarmSpec` schema. All parameters are organized in th
 | `list_all_agents` | `boolean` | No | `false` | Whether to list all agents and their descriptions to one another so each agent is aware of the others. Only `SequentialWorkflow` and `AgentRearrange` use it; every other swarm type ignores it. |
 | `heavy_swarm_question_agent_model_name` | `string` | No | `"gpt-5.4"` | For `HeavySwarm`: the model name to use for the question agent. |
 | `heavy_swarm_worker_model_name` | `string` | No | `"claude-sonnet-5"` | For `HeavySwarm`: the model name to use for the worker agent. |
-| `heavy_swarm_max_loops` | `integer` | No | `1` | For `HeavySwarm`: how many times the whole HeavySwarm pipeline runs. |
+| `heavy_swarm_max_loops` | `integer` | No | `1` | For `HeavySwarm`: how many times the whole HeavySwarm pipeline runs. From `1` to `50`. |
 | `heavy_swarm_variant` | `string` | No | `"default"` | For `HeavySwarm`: which agent variant to run. One of `"default"`, `"medium"`, or `"heavy"`. |
 | `council_judge_model_name` | `string` | No | `"gpt-5.4"` | For `CouncilAsAJudge`: the model used by the dimension judges. The aggregator that writes the final ruling always runs on `gpt-5.4`. |
 | `chairman_model` | `string` | No | `"gpt-5.1"` | For `LLMCouncil`: the model name used by the chairman that synthesizes the council's responses. |
