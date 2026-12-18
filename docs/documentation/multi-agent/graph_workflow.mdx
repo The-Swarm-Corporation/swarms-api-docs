@@ -53,7 +53,7 @@ headers = {
 | `end_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as ending points |
 | `max_loops` | `integer` | No | `1` | Maximum number of execution loops for the workflow, 1 to 50. Other values return 422 |
 | `task` | `string` | Yes | - | The task to be executed by the workflow. A missing or blank task returns 422 |
-| `img` | `string` | No | `null` | Optional `https://` image URL or base64-encoded image for vision-enabled agents |
+| `img` | `string` | No | `null` | Optional `https://` image URL, `data:image` URI or base64-encoded PNG, JPEG, GIF or WEBP image for vision-enabled agents. Any other value returns 422 |
 | `auto_compile` | `boolean` | No | `true` | Whether to automatically compile the workflow for optimization |
 | `verbose` | `boolean` | No | `false` | Whether to enable detailed logging |
 
