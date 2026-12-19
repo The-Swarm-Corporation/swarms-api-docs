@@ -545,7 +545,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 | `system_prompt` | `string` | Replaces the director's system prompt for writing orders. |
 | `planning_system_prompt` | `string` | The system prompt for the director's planning pass. Accepted, but the API doesn't turn the planning pass on, so it currently has no effect. |
 | `temperature` | `number` | 0 to 2. Ignored for Claude 5 models, which don't accept it. |
-| `top_p` | `number` | The director's `top_p`. Ignored for Claude 5 models, which don't accept it. |
+| `top_p` | `number` | The director's `top_p`, 0 to 1. Ignored for Claude 5 models, which don't accept it. |
 | `max_tokens` | `integer` | 1 to 128000. |
 
 To pick the director's model, use `director_model_name`; `model_name` is not accepted inside `director_settings`:
