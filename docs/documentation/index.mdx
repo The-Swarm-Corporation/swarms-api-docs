@@ -117,7 +117,7 @@ Base URL: `https://api.swarms.world`. All endpoints except `/` and `/health` req
 | Method | Endpoint | Premium | Description |
 |--------|----------|---------|-------------|
 | GET | `/` | No | API root / welcome message |
-| GET | `/health` | No | Health check |
+| GET | `/health` | No | Health check; also returns the API `version` |
 | POST | `/v1/agent/completions` | No | Single agent completion |
 | POST | `/v1/agent/batch/completions` | Yes | Batch agent completions (up to 50 per request) |
 | POST | `/v1/swarm/completions` | No | Multi-agent swarm completion |
