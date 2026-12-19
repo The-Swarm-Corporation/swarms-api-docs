@@ -605,7 +605,7 @@ If `model_name` is omitted, the agent uses the default model, **claude-sonnet-5*
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET` | `/` | API root / welcome message |
-| `GET` | `/health` | Health check |
+| `GET` | `/health` | Health check; also returns the API `version` |
 | `POST` | `/v1/agent/completions` | Single agent completions |
 | `POST` | `/v1/agent/batch/completions` | Batch agent completions (premium, up to 50 per request) |
 | `POST` | `/v1/swarm/completions` | Swarm completions |
@@ -719,7 +719,7 @@ def validate_payload(payload):
 
 * Check if your requested model is currently available
 * Have fallback models configured
-* Check `GET /v1/models/available` for the models your key can use (`GET /health` only reports `{"status": "ok"}`)
+* Check `GET /v1/models/available` for the models your key can use (`GET /health` only reports the status and the API version, e.g. `{"status": "ok", "version": "1.990.0"}`)
 
 **Payload Validation:**
 
