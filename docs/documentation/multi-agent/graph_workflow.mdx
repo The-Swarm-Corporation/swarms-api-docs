@@ -81,7 +81,7 @@ Each node accepts every [AgentSpec](/docs/documentation/capabilities/agent#agent
 | `mcp_configs` | `List[MCPConnection]` | No | `null` | A plain list of MCP connections. A `{"connections": [...]}` object returns 422 |
 | `tool_call_summary` | `boolean` | No | `true` | Whether to summarize tool calls |
 | `reasoning_effort` | `string` | No | `null` (unset) | Reasoning effort level: `"none"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, `"ultra"`, or `"max"`. At `"xhigh"` and above, pair with a large `max_tokens` so the model has room to think and answer |
-| `thinking_tokens` | `integer` | No | `null` | Number of tokens for thinking |
+| `thinking_tokens` | `integer` | No | `null` | Number of tokens for thinking, at least 1 |
 | `reasoning_enabled` | `boolean` | No | `false` | Whether to enable reasoning capabilities |
 
 ### EdgeSpec Schema
