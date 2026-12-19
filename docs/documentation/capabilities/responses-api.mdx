@@ -96,8 +96,8 @@ The endpoint is text-only and supports streaming with `stream: true`. It runs th
 | `input` | `string` or `List[object]` | Yes | — | The user's text, or a list of message items (see below). At least one `user` message is required |
 | `instructions` | `string` | No | — | System prompt. Joined with any `system` or `developer` messages in `input`, in that order |
 | `max_output_tokens` | `integer` | No | — | Maximum number of tokens to generate, at least 1. When it is reached, `status` is `incomplete` |
-| `temperature` | `float` | No | — | Sampling temperature, 0 to 2. When omitted, the model's own default applies |
-| `top_p` | `float` | No | — | Nucleus sampling cutoff |
+| `temperature` | `float` | No | — | Sampling temperature, 0 to 2. When omitted, the model's own default applies. Ignored for Claude 5 models, which don't accept it. |
+| `top_p` | `float` | No | — | Nucleus sampling cutoff, 0 to 1. A value outside that range returns 400. Ignored for Claude 5 models, which don't accept it. |
 | `stream` | `boolean` | No | `false` | Stream the response as Server-Sent Events in the OpenAI Responses format. See [Streaming](#streaming) |
 
 ### Message Items

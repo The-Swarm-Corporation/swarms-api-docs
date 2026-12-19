@@ -26,7 +26,7 @@ Keep your API key secure and never commit it to version control. Use environment
 
 ## Step 2: Prepare Your Image (Base64 Encoding)
 
-The Swarms API accepts images as base64-encoded strings, `data:image/...` URIs, or `https://` URLs. Any other value, such as an `http://` URL or a file path, returns 422 `Images must be https:// URLs, data:image URIs or base64 image data.` Here's how to convert an image to base64:
+The Swarms API accepts images as base64-encoded PNG, JPEG, GIF or WEBP data, `data:image/...` URIs, or `https://` URLs. Any other value, such as an `http://` URL, a file path, an empty string or base64 of another format, returns a 422 validation error: `Value error, Images must be https:// URLs, data:image URIs or base64 PNG, JPEG, GIF or WEBP data.` Here's how to convert an image to base64:
 
 <Tabs>
   <Tab title="Python">

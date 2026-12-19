@@ -46,18 +46,18 @@ Get your API key at [cloud.swarms.world/api-keys](https://cloud.swarms.world/api
 |---|---|---|---|---|
 | `model` | `string` | Yes | — | Model to use for completion (e.g. `gpt-4.1`, `claude-sonnet-5`, `gpt-4.1-mini`). Any model supported by the Swarms API is accepted |
 | `messages` | `List[ChatMessage]` | Yes | — | A list of messages comprising the conversation (see [ChatMessage Object](#chatmessage-object)) |
-| `temperature` | `float` | No | — | Sampling temperature (0.0 – 2.0). Lower values produce more deterministic output. When omitted, the model's own default applies |
+| `temperature` | `float` | No | — | Sampling temperature (0.0 – 2.0). Lower values produce more deterministic output. When omitted, the model's own default applies. Ignored for Claude 5 models, which don't accept it. |
 | `max_tokens` | `integer` | No | — | Maximum number of tokens to generate in the response. When neither this nor `max_completion_tokens` is set, the limit is 8,192 |
 | `max_completion_tokens` | `integer` | No | — | Alternative to `max_tokens`. Takes precedence if both are set |
 | `stream` | `boolean` | No | `false` | If `true`, returns Server-Sent Events (SSE) in the OpenAI chunk format |
-| `top_p` | `float` | No | — | Nucleus sampling parameter. An alternative to temperature sampling |
+| `top_p` | `float` | No | — | Nucleus sampling cutoff, 0 to 1. An alternative to temperature sampling. A value outside that range returns 400. Ignored for Claude 5 models, which don't accept it. |
 | `presence_penalty` | `float` | No | — | Penalize tokens based on whether they have appeared in the text so far |
 | `frequency_penalty` | `float` | No | — | Penalize tokens based on how frequently they appear in the text so far |
 | `stop` | `string` or `List[string]` | No | — | Up to 4 sequences where the model stops generating. A list of 5 or more is rejected with 400. Passed to the model; if the model doesn't accept `stop`, the request fails with 400 and nothing is charged |
 | `tools` | `List[object]` | No | — | Function definitions in the OpenAI function-calling schema. See [Tool Calling](#tool-calling) |
 | `tool_choice` | `string` or `object` | No | — | `"auto"`, `"none"`, `"required"`, or `{"type": "function", "function": {"name": "..."}}`. Sending it without `tools` returns 400 |
 | `parallel_tool_calls` | `boolean` | No | — | Whether the model may call several tools in one turn. When omitted, the provider's default applies, which allows parallel calls; `false` limits each turn to one call |
-| `n` | `integer` | No | `1` | Number of completions to generate. Only `1` is supported — requests with `n > 1` are rejected |
+| `n` | `integer` | No | `1` | Number of completions to generate. Only `1` is supported: `n` above 1, or below 1, returns 400 |
 | `user` | `string` | No | — | Accepted for compatibility and ignored |
 | `max_loops` | `integer` | No | `1` | *Swarms extension.* Maximum number of agent reasoning loops, 1 to 50. `1` = single pass (default). Higher values let the agent iterate on its own output. Pass via `extra_body` in the OpenAI SDK |
 
@@ -87,7 +87,7 @@ When `content` is an array, each element is a content part:
 {"type": "image_url", "image_url": {"url": "https://example.com/photo.jpg"}}
 ```
 
-The `url` field accepts both HTTPS URLs and base64-encoded data URIs (`data:image/png;base64,...`).
+The `url` field accepts HTTPS URLs, base64-encoded data URIs (`data:image/png;base64,...`) and raw base64 PNG, JPEG, GIF or WEBP data. Any other value, such as an `http://` URL or base64 of another format, returns 422 `invalid_request_error` with the message `Images must be https:// URLs, data:image URIs or base64 PNG, JPEG, GIF or WEBP data.`
 
 Image parts from every message are attached to the run, including images in earlier turns, and each one is billed \$0.02 on every request. Resending a chat history that contains images bills those images again.
 

@@ -51,7 +51,7 @@ The batch variant, [`/v1/swarm/batch/completions`](/docs/examples/examples/batch
 | `task` | `string \| null` | — | — | The specific task the swarm is designed to accomplish |
 | `tasks` | `array[string] \| null` | — | at most 50, no blank entries | A list of tasks, run one after another, each through the whole swarm. Cannot be combined with `task` or `messages` (`422`) |
 | `messages` | `array[object] \| object \| null` | — | — | Message history for conversational workflows such as `GroupChat` |
-| `img` | `string \| null` | — | `https://` URL, `data:image` URI or base64 | Optional image for the task, for vision-enabled agents. `CouncilAsAJudge`, `MultiAgentRouter`, `LLMCouncil`, `DebateWithJudge` and `GroupChat` don't take an image and currently fail with a `500` when it is set |
+| `img` | `string \| null` | — | `https://` URL, `data:image` URI or base64 PNG, JPEG, GIF or WEBP; anything else returns a `422` | Optional image for the task, for vision-enabled agents. `CouncilAsAJudge`, `MultiAgentRouter`, `LLMCouncil`, `DebateWithJudge` and `GroupChat` don't take an image and currently fail with a `500` when it is set |
 | `stream` | `boolean \| null` | `false` | — | Stream the swarm's output instead of buffering it |
 | `multi_agent_collab_prompt` | `boolean \| null` | `false` | — | Give every agent the multi-agent collaboration prompt (restate the task, share steps, ask for a check). Only `SequentialWorkflow` and `AgentRearrange` use it. See [Swarm Collaboration Prompts](/docs/examples/examples/swarm-collaboration-prompts) |
 | `list_all_agents` | `boolean \| null` | `false` | — | Show every agent's name and description to the others, so each is aware of the roster. Only `SequentialWorkflow` and `AgentRearrange` use it |
@@ -74,7 +74,7 @@ These only take effect for their corresponding `swarm_type`. Sending them with a
 | `council_judge_model_name` | `string \| null` | `"gpt-5.4"` | `CouncilAsAJudge` | Model used by the dimension judges. The aggregator that writes the final ruling always runs on `gpt-5.4` |
 | `chairman_model` | `string \| null` | `"gpt-5.1"` | `LLMCouncil` | Model used by the chairman that synthesizes the council's responses |
 | `director_model_name` | `string \| null` | `"gpt-5.4"` | `HierarchicalSwarm` | Model used by the director/overseer that decomposes and delegates |
-| `director_settings` | `object \| null` | `{}` | `HierarchicalSwarm` | Settings for the director agent. Accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` and `max_tokens` (1 to 128000). Any other key returns a `422` |
+| `director_settings` | `object \| null` | `{}` | `HierarchicalSwarm` | Settings for the director agent. Accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` (0 to 1) and `max_tokens` (1 to 128000). Any other key returns a `422` |
 
 ### Swarm Types
 
@@ -125,8 +125,8 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 | Parameter | Type | Default | Constraints | Description |
 |-----------|------|---------|-------------|-------------|
 | `max_tokens` | `integer \| null` | `16000` | **min 1** | Maximum tokens the agent may generate |
-| `temperature` | `number \| null` | — | **0 to 2** | Randomness control. If omitted, no temperature is sent and the provider's default applies |
-| `top_p` | `number \| null` | — | — | The `top_p` value passed to the model |
+| `temperature` | `number \| null` | — | **0 to 2** | Randomness control. If omitted, no temperature is sent and the provider's default applies. Ignored for Claude 5 models, which don't accept it. |
+| `top_p` | `number \| null` | — | **0 to 1** | The `top_p` value passed to the model. Ignored for Claude 5 models, which don't accept it. |
 | `llm_args` | `object \| null` | — | listed keys only | Sampling arguments: `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `stop`, `seed`, `logit_bias`, `response_format`. Any other key returns a `422` |
 | `dynamic_temperature_enabled` | `boolean \| null` | `false` | — | Let the agent adjust its own temperature based on the task |
 | `auto_generate_prompt` | `boolean \| null` | `false` | — | Have the agent write its own prompt from the task requirements |
@@ -156,7 +156,7 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 |-----------|------|---------|-------------|
 | `reasoning_enabled` | `boolean \| null` | `false` | Enable extended reasoning for this agent |
 | `reasoning_effort` | `string \| null` | — | One of `minimal`, `low`, `medium`, `high`, `none`, `xhigh`, `ultra`, `max`. `max` is the deepest tier and needs no beta header |
-| `thinking_tokens` | `integer \| null` | — | Tokens budgeted for thinking |
+| `thinking_tokens` | `integer \| null` | — | Tokens budgeted for thinking, at least 1 |
 
 <Warning>
 At `xhigh` and above, pair `reasoning_effort` with a large `max_tokens` so the model has room to both think and answer. A low `max_tokens` at high effort produces truncated or empty output.

@@ -38,7 +38,7 @@ Both Advanced Research endpoints need the `x-api-key` header and are subject to 
 | `max_loops` | integer | `1` | Most research rounds, 1 to 3. The lead researcher stops early when no gap is worth another round. |
 | `max_subagents` | integer | `5` | Most search subagents per round, 1 to 5. The lead researcher uses fewer for simple questions. |
 | `worker_search_rounds` | integer | `2` | Search rounds per subagent, 1 to 3: its planned searches, then the follow-ups it asks for. Each round runs up to 3 searches. |
-| `director_max_tokens` | integer | `943718` | Most output tokens for each of the lead researcher's calls, 256 to 943,718, the model's maximum. The model's reasoning counts toward it, so a low value can end a call before it writes the report. The planning call is capped at 2,000. |
+| `director_max_tokens` | integer | `16384` | Most output tokens for each of the lead researcher's calls, 256 to 943,718, the model's maximum. The model's reasoning counts toward it, so a low value can end a call before it writes the report. The planning call is capped at 2,000. |
 
 The search subagents always get their model's maximum, 943,718 output tokens.
 

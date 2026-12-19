@@ -11,7 +11,7 @@ Reasoning models can spend extra tokens working through a problem before they wr
 |---|---|---|
 | `reasoning_effort` | string | How hard the model reasons: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `ultra` or `max`. Any other value returns `422`. |
 | `reasoning_enabled` | boolean | Turns on extended thinking with a fixed budget, used together with `thinking_tokens` |
-| `thinking_tokens` | integer | The thinking budget in tokens when `reasoning_enabled` is `true` |
+| `thinking_tokens` | integer | The thinking budget in tokens when `reasoning_enabled` is `true`. At least 1 |
 
 ### What This Example Shows
 
