@@ -65,6 +65,7 @@ Every endpoint that returns a top-level `job_id` can be looked up:
 - `/v1/batched-grid-workflow/completions`
 - `/v1/auto-agent-builder/completions`
 - `/v1/reasoning-agent/completions`
+- `/v1/advanced-research/completions`, once the job has ended. While it runs, [`GET /v1/advanced-research/completions/{job_id}`](/docs/documentation/capabilities/advanced-research) returns its status.
 - `/v1/decision/completions` and `/v1/systemone`
 
 Plus `/v1/agent/batch/completions`: fetch the whole batch by its `batch_id`, or one run in it by the `job_id` that run carries in `results`.
