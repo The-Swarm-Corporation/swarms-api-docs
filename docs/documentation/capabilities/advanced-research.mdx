@@ -22,7 +22,7 @@ A run makes many model calls and web searches and usually takes 15 seconds to a 
 
 | Method | URL | What it does |
 | ------ | --- | ------------ |
-| `POST` | `/v1/advanced-research/completions` | Starts a research job. Returns `202` with the queued job and its `job_id`. |
+| `POST` | `/v1/advanced-research/completions` | Starts a research job (`202` with `job_id`), or streams SSE (`200`, `text/event-stream`) when `stream` is `true`. |
 | `GET` | `/v1/advanced-research/completions/{job_id}` | Returns the job: its status while it runs, and its report, sources and usage once it ends. Add `?wait=N` to wait up to `N` seconds for it to finish. |
 | `GET` | [`/v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) | Returns the finished result, stored like every other completion. |
 
@@ -39,6 +39,9 @@ Both Advanced Research endpoints need the `x-api-key` header and are subject to 
 | `max_subagents` | integer | `5` | Most search subagents per round, 1 to 5. The lead researcher uses fewer for simple questions. |
 | `worker_search_rounds` | integer | `2` | Search rounds per subagent, 1 to 3: its planned searches, then the follow-ups it asks for. Each round runs up to 3 searches. |
 | `director_max_tokens` | integer | `16384` | Most output tokens for each of the lead researcher's calls, 256 to 943,718, the model's maximum. The model's reasoning counts toward it, so a low value can end a call before it writes the report. The planning call is capped at 2,000. |
+| `director_reasoning_effort` | string \| null | `null` | How much reasoning effort the lead researcher puts into planning, writing the report and checking citations (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `ultra`, `max`). Omit to keep the model's default. |
+| `variant` | string | `"standard"` | `"standard"` uses the limits given in the request. `"auto"` lets the lead researcher choose `max_loops`, `worker_search_rounds`, subagent count and search settings for the query. |
+| `stream` | boolean | `false` | When `true`, returns `200` with Server-Sent Events (`text/event-stream`) as the run progresses instead of queueing a background job. |
 
 The search subagents always get their model's maximum, 943,718 output tokens.
 
@@ -66,6 +69,33 @@ curl -X POST https://api.swarms.world/v1/advanced-research/completions \
   "outputs": [],
   "created_at": "2026-12-18T20:15:43.881202+00:00"
 }
+```
+
+## Streaming (SSE)
+
+Pass `"stream": true` to `POST /v1/advanced-research/completions` to receive Server-Sent Events (`200 OK`, `Content-Type: text/event-stream`) as the run progresses:
+
+| Event | Payload |
+| ----- | ------- |
+| `start` | `job_id`, `query`, `timestamp`. |
+| `chunk` | `stage` (`plan`, `search`, `report`, `citations` or `references`), `agent_name`, `token`, `timestamp`. The lead researcher streams tokens for `plan`, `report` and `citations`; each search subagent emits one `search` event when it finishes; `references` emits the final references block. |
+| `usage` | Token counts, `search_count`, `search_cost` and `total_cost`. Emitted once when the run ends (including on partial failure). |
+| `end` | Full finished job payload (`job_id`, `status`, `query`, `report`, `sources`, `outputs`, `usage`, `execution_time`, `complete: true`). |
+| `done` | `{"message": "Advanced research complete"}`. |
+| `error` | Emitted instead of `end`/`done` when the run fails: `job_id`, `error`, `outputs`, `usage`, `timestamp`. |
+
+Keepalive SSE comments (`: keepalive`) are sent during quiet search rounds so proxies do not close the connection.
+
+```bash
+curl -N -X POST https://api.swarms.world/v1/advanced-research/completions \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What is retrieval-augmented generation?",
+    "variant": "auto",
+    "director_reasoning_effort": "low",
+    "stream": true
+  }'
 ```
 
 ## Fetch or wait for the result
@@ -217,8 +247,8 @@ A run that fails partway is charged for the tokens and searches it used before i
 
 | Status | Meaning |
 | ------ | ------- |
-| `202` | Job started (submit). |
-| `200` | The job (fetch). |
+| `202` | Job started (submit with `stream: false`). |
+| `200` | The job (fetch), or SSE stream (`text/event-stream`, submit with `stream: true`). |
 | `400` | The query is too long for the lead researcher's model, or over your tier's prompt limit (submit). |
 | `401` | Missing or invalid API key. |
 | `402` | Credit balance at or below the \$1.00 minimum (submit). |
