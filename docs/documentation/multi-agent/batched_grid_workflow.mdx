@@ -562,7 +562,7 @@ Each entry accepts every [AgentSpec](/docs/documentation/capabilities/agent#agen
 | `job_id` | string | Unique identifier for the workflow execution |
 | `name` | string or null | Name of the workflow; `null` when the request omitted it |
 | `description` | string or null | Description of the workflow; `null` when the request omitted it |
-| `status` | string | `"success"` when every agent ran; `"partial"` when at least one agent failed and its slot in `outputs` holds an error object. A run where every agent fails returns `502` instead — see Partial Failures |
+| `status` | string | `"success"` when every agent ran; `"partial"` when at least one agent failed and its slot in `outputs` holds an error object. A run where every agent fails returns an error status instead (`400`, `404`, `429` or `502`). See Partial Failures |
 | `outputs` | array | One entry per loop (length == `max_loops`); each entry maps every agent's name to its output for that loop, or to `{"error": "<ExceptionType>: <message>"}` if that agent failed |
 | `usage` | object | Token usage and cost information |
 | `timestamp` | string | ISO 8601 timestamp of completion |
@@ -586,7 +586,7 @@ BatchedGridWorkflow bills $0.01 per agent plus each agent's provider-reported to
 A failed agent is reported in place. The other agents' outputs are still returned:
 
 - If one or more agents fail (e.g. a provider error), the response is a `200` with `status: "partial"`, and each failed agent's slot in `outputs` is `{"error": "<ExceptionType>: <message>"}` instead of its output. The run is billed as usual: every agent's tokens plus `cost_per_agent` for every agent, including the failed ones.
-- If every agent fails, the request returns `502` and nothing is charged.
+- If every agent fails, nothing is charged. The status comes from the first failed agent, in `outputs` order, whose model provider call failed: `404` when the provider doesn't serve the model, `400` when it rejected the request, `429` when it is rate limiting, and `502` for any other provider failure. The detail names the model and ends "Nothing was charged." When no agent's provider call failed (for example, a tool raised), the request returns `502` with the first agent's error.
 - If `agent_completions` or `tasks` is missing or empty, a task is blank, or the two differ in length, the request fails with a `422` before any agent runs, and nothing is charged. If agent construction fails, it fails with a single `400` before any agent runs, and nothing is charged. The `detail` of a run-time error starts with `"BatchedGridWorkflowCompletionError: "`.
 
 One of two agents failed:
@@ -602,10 +602,10 @@ One of two agents failed:
 }
 ```
 
-Every agent failed (HTTP 502):
+Every agent was rate limited by the provider (HTTP 429):
 ```json
 {
-    "detail": "Every agent in the batched grid workflow failed, so nothing was charged. First error: RateLimitError: litellm.RateLimitError: rate limited"
+    "detail": "The provider is rate limiting model 'gpt-5.4-mini'. Retry shortly. Nothing was charged."
 }
 ```
 
@@ -653,7 +653,7 @@ The API returns standard HTTP status codes:
 - **402**: Payment required (insufficient credits)
 - **403**: Forbidden (account is not on a premium tier)
 - **422**: Validation error (`agent_completions` or `tasks` is missing, empty or has more than 50 entries, a task is blank, the two differ in length, two agents share an `agent_name`, `max_loops` is outside 1-50, or `imgs` is a non-empty list)
-- **502**: Every agent failed; nothing was charged
+- **404, 400, 429 or 502**: Every agent failed, and nothing was charged. The status depends on the provider error (see Partial Failures)
 - **500**: Server error
 
 Example error response for a length mismatch (HTTP 422):
