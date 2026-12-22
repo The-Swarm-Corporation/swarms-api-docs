@@ -469,7 +469,18 @@ Every swarm run is executed through a `SwarmRouter` with `output_type` forced to
 
 No agent sees another agent's output, so an agent you add as a "synthesizer" works from the raw task like the others and cannot combine their answers. For a real synthesis step, use `AgentRearrange` with a flow that ends at the synthesizer (e.g. `"A, B, C -> Synthesizer"`) or `SequentialWorkflow`.
 
-If one agent fails, the request still returns `200`. That agent's turn has the role `"<agent_name> (failed)"` and content `"Error: <message>"`, and the other agents' turns are returned as usual. Check `output` for a `(failed)` role before using the results.
+If some agents fail and at least one answers, the request still returns `200`. Each failed agent's turn has the role `"<agent_name> (failed)"` and content `"Error: <message>"`, and the other agents' turns are returned as usual. Check `output` for a `(failed)` role before using the results.
+
+If every agent's model call fails, the request returns an error instead, and nothing is charged. The status comes from the first agent's provider error:
+
+| Status | Meaning |
+|--------|---------|
+| `404` | The provider doesn't serve the model |
+| `400` | The provider rejected the request |
+| `429` | The provider is rate limiting the model |
+| `502` | Any other provider failure |
+
+The `detail` names the model and ends with "Nothing was charged." A request with `tasks` returns the error only when every agent failed on every task.
 
 ## Best Practices
 
