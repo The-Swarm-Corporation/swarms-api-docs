@@ -10,7 +10,7 @@ description: "Pair two analyst agents with two tasks and run them in parallel us
 - How to parse the per-loop, per-agent output
 
 <Info>
-`BatchedGridWorkflow` pairs agents and tasks by index: `agent_completions[0]` runs `tasks[0]`, `agent_completions[1]` runs `tasks[1]`, and so on, all in parallel. The two lists must be the same length (a mismatch returns `400`), so `N` agents and `N` tasks make `N` runs, not `N × N`. To have several specialists look at the same subject, repeat that task string once per agent.
+`BatchedGridWorkflow` pairs agents and tasks by index: `agent_completions[0]` runs `tasks[0]`, `agent_completions[1]` runs `tasks[1]`, and so on, all in parallel. The two lists must be the same length (a mismatch returns `422`), so `N` agents and `N` tasks make `N` runs, not `N × N`. To have several specialists look at the same subject, repeat that task string once per agent.
 </Info>
 
 ## Step 1: Setup

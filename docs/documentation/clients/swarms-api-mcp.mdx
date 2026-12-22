@@ -163,7 +163,7 @@ A tool's arguments are the endpoint's JSON body fields, plus its path and query 
 
 - **Batch tools take a `requests` array.** `run_agent_batch` and `run_batch_completions` wrap the endpoint's JSON array body in one argument: `{"requests": [ ... ]}`.
 - **No streaming.** A tool returns one result, so `stream` is not offered and an agent's `streaming_on` is ignored.
-- **The endpoint validates the arguments.** Invalid arguments come back as the endpoint's `422` or `400` body in an `isError` result.
+- **The endpoint validates the arguments.** Invalid arguments come back as the endpoint's `422` or `400` body in an `isError` result. A missing or null path parameter, such as `job_id` for `get_job`, is rejected before the endpoint runs, with JSON-RPC error `-32602` `Missing required argument: <name>`.
 
 ### `run_agent`
 
@@ -574,6 +574,7 @@ The response is a single JSON-RPC message. Because the server is stateless, ther
 | Unknown tool name | JSON-RPC error `Unknown tool: <name>` | Use a name from `tools/list` |
 | Rate limit exceeded | `isError: true` with the endpoint's `429` body | Back off; check `get_rate_limits` |
 | Invalid arguments | `isError: true` with the endpoint's `422` or `400` body | Compare against the tool's `inputSchema` from `tools/list` |
+| Missing path parameter | JSON-RPC error `-32602` `Missing required argument: <name>` | Pass it as a top-level argument, for example `job_id` for `get_job` |
 | Insufficient credits | `isError: true` with the endpoint's `402` body | Check `credit_balance` |
 | Premium-only tool on a free plan | `isError: true` with the endpoint's `403` body | See `premium_endpoints` |
 | Long-running swarm | Client-side timeout | Raise the client's request timeout; large swarms can run for minutes |

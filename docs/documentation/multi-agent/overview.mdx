@@ -45,12 +45,12 @@ The request body uses the `SwarmSpec` schema. All parameters are organized in th
 | `list_all_agents` | `boolean` | No | `false` | Whether to list all agents and their descriptions to one another so each agent is aware of the others. Only `SequentialWorkflow` and `AgentRearrange` use it; every other swarm type ignores it. |
 | `heavy_swarm_question_agent_model_name` | `string` | No | `"gpt-5.4"` | For `HeavySwarm`: the model name to use for the question agent. |
 | `heavy_swarm_worker_model_name` | `string` | No | `"claude-sonnet-5"` | For `HeavySwarm`: the model name to use for the worker agent. |
-| `heavy_swarm_max_loops` | `integer` | No | `1` | For `HeavySwarm`: how many times the whole HeavySwarm pipeline runs. |
+| `heavy_swarm_max_loops` | `integer` | No | `1` | For `HeavySwarm`: how many times the whole HeavySwarm pipeline runs. From `1` to `50`. |
 | `heavy_swarm_variant` | `string` | No | `"default"` | For `HeavySwarm`: which agent variant to run. One of `"default"`, `"medium"`, or `"heavy"`. |
 | `council_judge_model_name` | `string` | No | `"gpt-5.4"` | For `CouncilAsAJudge`: the model used by the dimension judges. The aggregator that writes the final ruling always runs on `gpt-5.4`. |
 | `chairman_model` | `string` | No | `"gpt-5.1"` | For `LLMCouncil`: the model name used by the chairman that synthesizes the council's responses. |
 | `director_model_name` | `string` | No | `"gpt-5.4"` | The model name used by the director/overseer agent. For `HierarchicalSwarm`, this is the model that decomposes the task and delegates to workers. |
-| `director_settings` | `object` | No | `{}` | For `HierarchicalSwarm`: settings for the director agent. Accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` and `max_tokens` (1 to 128000). Any other key returns a `422`. |
+| `director_settings` | `object` | No | `{}` | For `HierarchicalSwarm`: settings for the director agent. Accepts only `agent_name`, `system_prompt`, `planning_system_prompt`, `temperature` (0 to 2), `top_p` (0 to 1) and `max_tokens` (1 to 128000). Any other key returns a `422`. |
 
 #### Agent Configuration Parameters (AgentSpec)
 
@@ -78,11 +78,11 @@ Each agent in the `agents` array can be configured with the following parameters
 | `mcp_urls` | `array[string \| object]` | No | - | Several MCP servers for the agent. Each entry is an `https://` URL string or a connection object. Tools from every server are combined. |
 | `streaming_on` | `boolean` | No | `false` | A flag indicating whether the agent should stream its output. |
 | `llm_args` | `object` | No | - | Sampling arguments to pass to the LLM. Accepted keys: `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `stop`, `seed`, `logit_bias` and `response_format`. Any other key returns a 422. |
-| `top_p` | `number` | No | - | The `top_p` parameter to pass to the LLM. |
+| `top_p` | `number` | No | - | The `top_p` parameter to pass to the LLM, from 0 to 1. |
 | `dynamic_temperature_enabled` | `boolean` | No | `false` | A flag indicating whether the agent should dynamically adjust its temperature based on the task. |
 | `tool_call_summary` | `boolean` | No | `true` | A parameter enabling an agent to summarize tool calls. |
 | `reasoning_effort` | `string` | No | - (unset) | The effort to put into reasoning, tracking the reasoning levels the installed litellm advertises. Options: `'minimal'`, `'low'`, `'medium'`, `'high'`, `'none'`, `'xhigh'`, `'ultra'`, `'max'`. `'max'` is the deepest tier and needs no beta header. At `'xhigh'` and above, pair with a large `max_tokens` so the model has room to think and answer. |
-| `thinking_tokens` | `integer` | No | - | The number of tokens to use for thinking. Used with reasoning-enabled models. |
+| `thinking_tokens` | `integer` | No | - | The number of tokens to use for thinking, at least 1. Used with reasoning-enabled models. |
 | `reasoning_enabled` | `boolean` | No | `false` | A parameter enabling an agent to use reasoning capabilities. |
 | `publish_to_marketplace` | `boolean` | No | `false` | A flag indicating whether to publish this agent to the Swarms marketplace. |
 | `use_cases` | `array[object]` | No | - | A list of use case dictionaries with `title` and `description` keys. Required when `publish_to_marketplace` is `true`. |

@@ -259,6 +259,10 @@ If you use the OpenAI SDK (or any client that discovers models via `GET /v1/mode
 
 Each entry has `id` (the model identifier you pass as `model_name` or `model`), `object` (always `"model"`), `created`, `owned_by` (the resolved provider, e.g. `openai`, `anthropic`), and `pricing` (`input_cost_per_1m`, `output_cost_per_1m` and `price_source`, the same values `/v1/models/available` returns). See the [OpenAI-Compatible Endpoint](/docs/documentation/capabilities/openai-compatible) reference for using these models with the OpenAI SDK.
 
+## Gemini Model Names
+
+A Gemini model can be named with or without the `gemini/` prefix. `gemini-3.5-flash` runs on the Gemini API exactly like `gemini/gemini-3.5-flash`, at the same price. The request is validated, billed and logged under the `gemini/` name, so the OpenAI-compatible, Responses and Messages endpoints return `gemini/gemini-3.5-flash` as `model`. A name without the prefix that has no `gemini/` equivalent in the catalog is used as given.
+
 ## Model Selection Guide
 
 ### For Text Generation

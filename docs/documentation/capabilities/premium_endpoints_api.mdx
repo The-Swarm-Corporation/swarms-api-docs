@@ -115,8 +115,13 @@ This endpoint returns the *catalog* of premium routes. It does not tell you whet
 {
   "status": true,
   "timestamp": "2026-08-24T18:00:00.000000+00:00",
-  "total": 5,
+  "total": 6,
   "premium_endpoints": [
+    {
+      "route": "/v1/advanced-research/completions",
+      "name": "Advanced Research",
+      "description": "run multi-agent web research that returns a cited report"
+    },
     {
       "route": "/v1/agent/batch/completions",
       "name": "Batch Agent Completions",

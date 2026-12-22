@@ -89,8 +89,8 @@ The SDK's `base_url` is `https://api.swarms.world`, without `/v1`: the Anthropic
 | `max_tokens` | `integer` | Yes | — | Maximum tokens to generate, at least 1 |
 | `messages` | `List[object]` | Yes | — | `user` and `assistant` turns. `content` is a string or a list of `{"type": "text", "text": "..."}` blocks. The last turn must be a `user` turn |
 | `system` | `string` or `List[object]` | No | — | System prompt: a string or a list of text blocks |
-| `temperature` | `float` | No | — | Sampling temperature, 0 to 1. When omitted, the model's own default applies |
-| `top_p` | `float` | No | — | Nucleus sampling cutoff, 0 to 1 |
+| `temperature` | `float` | No | — | Sampling temperature, 0 to 1. When omitted, the model's own default applies. Ignored for Claude 5 models, which don't accept it. |
+| `top_p` | `float` | No | — | Nucleus sampling cutoff, 0 to 1. Ignored for Claude 5 models, which don't accept it. |
 | `stream` | `boolean` | No | `false` | Stream the message as Server-Sent Events in the Anthropic format. See [Streaming](#streaming) |
 
 ### Not Supported Yet
@@ -193,6 +193,7 @@ Errors from this endpoint use the Anthropic error shape, so the Anthropic SDK's 
 | 402 | `billing_error` | The charge for the run is larger than your purchased credit balance |
 | 403 | `permission_error` | A free-tier key asked for a premium-only model |
 | 404 | `not_found_error` | Unknown model |
+| 405 | `invalid_request_error` | The wrong HTTP method, e.g. `GET /v1/messages`. The `Allow` header names the method the route takes |
 | 429 | `rate_limit_error` | Rate limit exceeded |
 | 500, 502 | `api_error` | Internal error, or the model provider failed (nothing is charged) |
 
