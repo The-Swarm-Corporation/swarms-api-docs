@@ -24,9 +24,10 @@ A run makes many model calls and web searches and usually takes 15 seconds to a 
 | ------ | --- | ------------ |
 | `POST` | `/v1/advanced-research/completions` | Starts a research job (`202` with `job_id`), or streams SSE (`200`, `text/event-stream`) when `stream` is `true`. |
 | `GET` | `/v1/advanced-research/completions/{job_id}` | Returns the job: its status while it runs, and its report, sources and usage once it ends. Add `?wait=N` to wait up to `N` seconds for it to finish. |
+| `GET` | `/v1/advanced-research/completions` | Lists your account's research jobs, newest first. Page with `limit` and `offset`. |
 | `GET` | [`/v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) | Returns the finished result, stored like every other completion. |
 
-Both Advanced Research endpoints need the `x-api-key` header and are subject to your tier's rate limits. Starting a job needs a premium plan and the same \$1.00 minimum balance as the other billable endpoints. Fetching a job needs neither, so a job you started stays readable.
+The Advanced Research endpoints need the `x-api-key` header and are subject to your tier's rate limits. Starting a job needs a premium plan and the same \$1.00 minimum balance as the other billable endpoints. Fetching or listing jobs needs neither, so a job you started stays readable.
 
 ## Start a job
 
@@ -200,6 +201,51 @@ curl "https://api.swarms.world/v1/advanced-research/completions/advanced-researc
 
 A job you can't see, because it doesn't exist or belongs to another account, returns `404`. Jobs are kept for 24 hours here; the finished result stays available from [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) after that.
 
+## List your jobs
+
+`GET /v1/advanced-research/completions` returns your account's research jobs, newest first, so you can find a job again if you lose its `job_id`. It covers jobs started with any API key on the account, including keys since revoked.
+
+| Query parameter | Type | Default | Description |
+| --------------- | ---- | ------- | ----------- |
+| `limit` | integer | `20` | Most jobs to return, 1 to 100. |
+| `offset` | integer | `0` | How many of the newest jobs to skip, 0 to 100,000. |
+
+```bash
+curl "https://api.swarms.world/v1/advanced-research/completions?limit=2" \
+  -H "x-api-key: $SWARMS_API_KEY"
+```
+
+```json
+{
+  "jobs": [
+    {
+      "job_id": "advanced-research-7c1e0b5a9d3f4826b0e4c7a1f2d98365",
+      "status": "running",
+      "query": "Compare the main approaches to grid-scale energy storage.",
+      "created_at": "2026-12-18T20:21:07.120934+00:00"
+    },
+    {
+      "job_id": "advanced-research-23794456e6883ae19d722e885be5e65a",
+      "status": "success",
+      "query": "What is the capital of Australia and when did it become the capital?",
+      "created_at": "2026-12-18T20:15:43.881202+00:00",
+      "finished_at": "2026-12-18T20:15:57.314523+00:00",
+      "usage": {
+        "input_tokens": 10076,
+        "output_tokens": 1411,
+        "total_tokens": 11487,
+        "search_count": 3,
+        "search_cost": 0.12,
+        "total_cost": 0.135992
+      }
+    }
+  ],
+  "has_more": true
+}
+```
+
+`finished_at` and `usage` are left out until they are known. While `has_more` is `true`, raise `offset` by `limit` to get older jobs. The list leaves out each job's report; fetch the job by its `job_id` for that. Runs streamed with `"stream": true` are not background jobs and are not listed.
+
 ## Python example
 
 ```python
@@ -248,12 +294,12 @@ A run that fails partway is charged for the tokens and searches it used before i
 | Status | Meaning |
 | ------ | ------- |
 | `202` | Job started (submit with `stream: false`). |
-| `200` | The job (fetch), or SSE stream (`text/event-stream`, submit with `stream: true`). |
+| `200` | The job (fetch), a page of jobs (list), or SSE stream (`text/event-stream`, submit with `stream: true`). |
 | `400` | The query is too long for the lead researcher's model, or over your tier's prompt limit (submit). |
 | `401` | Missing or invalid API key. |
 | `402` | Credit balance at or below the \$1.00 minimum (submit). |
 | `403` | Your plan isn't premium: Advanced Research is premium-only (submit). |
 | `404` | No job with that id on your account (fetch), or a research model is unavailable right now (submit). |
-| `422` | A field outside its limits, or `wait` over 25. |
+| `422` | A field outside its limits, `wait` over 25, or `limit` or `offset` out of range. |
 | `429` | Rate limit exceeded. |
-| `503` | Web search is unavailable, or the job could not be looked up right now. Retry shortly. |
+| `503` | Web search is unavailable, or the job or job list could not be looked up right now. Retry shortly. |
