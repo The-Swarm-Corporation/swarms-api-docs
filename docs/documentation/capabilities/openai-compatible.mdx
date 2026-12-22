@@ -249,7 +249,7 @@ Errors are returned in the standard OpenAI error format so the OpenAI SDK's buil
 | `error.code` | `string` or `null` | Machine-readable error code |
 | `error.param` | `string` or `null` | The parameter that caused the error |
 
-Errors raised by the authentication layer, before the request reaches this endpoint (a missing or invalid key, or too little credit), use the Swarms shape instead: `error.type`, `error.message`, `error.detail` and `error.status_code`, with no `code` or `param`. A 402 also carries `current_balance`, `minimum_required` and `upgrade_url`.
+Errors raised by the authentication layer, before the request reaches this endpoint (a missing or invalid key, too little credit, or a credit balance that couldn't be read), use the Swarms shape instead: `error.type`, `error.message`, `error.detail` and `error.status_code`, with no `code` or `param`. A 402 also carries `current_balance`, `minimum_required` and `upgrade_url`.
 
 ### Error Types
 
@@ -264,6 +264,7 @@ Errors raised by the authentication layer, before the request reaches this endpo
 | 429 | `rate_limit_error` | Rate limit exceeded |
 | 500 | `server_error` | Internal error during agent execution |
 | 502 | `server_error` | The model provider failed. Nothing was charged |
+| 503 | `authentication_error` | The credit balance couldn't be read. The detail is `Failed to retrieve credit balance. Try again shortly.`; retry after a few seconds (Swarms shape, see above) |
 
 When the provider itself rejects the request, doesn't serve the model, or rate limits it, the response is a 400, 404 or 429 with `type: "invalid_request_error"` and a message that names the provider's reason and ends "Nothing was charged."
 
