@@ -1356,6 +1356,10 @@ When the model provider fails the call, the API returns the provider's reason in
 
 The `429` and `502` are safe to retry. If a run returns no output and the provider reported no error, the API returns **HTTP 400** with a detail message like `Agent '<name>' produced no output for this task. Nothing was charged...` instead of a success response.
 
+### Marketplace publishing errors
+
+When `publish_to_marketplace` is `true` and the Swarms marketplace throttles the listing, the API returns `429` and the agent doesn't run, so nothing is charged. The detail starts with `The Swarms marketplace is rate-limiting new listings, so this agent was not published.` When the marketplace sends a `Retry-After` header, it is passed on as sent, which can be a number of seconds or an HTTP date. The detail ends with `Retry after <n> seconds.` only when the header is a number of seconds.
+
 ## Rate Limits
 
 Rate limits are tier-based:
