@@ -140,12 +140,13 @@ A streamed run is billed for the work done before it stopped, whether your clien
 
 | What happened | What you pay |
 |---|---|
-| A single-agent stream (`/v1/agent/completions`, `/v1/chat/completions`, `/v1/responses`, `/v1/messages`) stops after some tokens were sent | The input tokens, plus the output tokens already streamed. The model call is cancelled, so nothing after that point is billed. |
+| A single-agent stream (`/v1/agent/completions`, `/v1/chat/completions`, `/v1/responses`, `/v1/messages`) stops partway through its streamed tokens | The input tokens, plus the output tokens already streamed. The model call is cancelled, so nothing after that point is billed. |
+| A single-agent stream stops once it has sent the tool-call chunk of `/v1/chat/completions`, or an answer sent as one chunk because no tokens streamed | The full run. It is billed before those chunks are sent. |
 | A single-agent stream fails before its first token | Nothing |
 | A `SequentialWorkflow` or `AgentRearrange` swarm stream stops after some tokens were sent | The tokens each agent had streamed so far |
 | Any other swarm type with `stream: true` loses its client | The full run. These types run to completion before sending, so the run finishes and is billed as usual. |
 
-The run is logged with `cut_off: true` and the output streamed so far. Fetch it with [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) using the `job_id` from the stream's first event.
+A stream stopped partway through its tokens is logged with `cut_off: true` and the output streamed so far. Fetch it with [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) using the `job_id` from the stream's first event.
 
 ### Flat fees
 
