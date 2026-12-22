@@ -368,6 +368,8 @@ The API strips Pydantic's `input`, `ctx` and `url` keys, so the submitted value 
 
 Common causes: `max_loops` above 50, `agents` longer than 2000, `max_tokens` below 1, `temperature` outside 0–2, a `swarm_type` outside the enum, or a `director_settings` key outside the allowed list. An incomplete request is a `422` too: no `swarm_type`, no `agents`, no `task`/`tasks`/`messages`, `max_loops` below 1, `tasks` combined with `task` or `messages`, a blank `tasks` entry, `GroupChat` with fewer than 2 agents, `DebateWithJudge` without exactly 3 agents, or `AgentRearrange` without a valid `rearrange_flow`.
 
+An agent whose system prompt, description, name and task (or `messages`) are longer than its model's [context window](/docs/documentation/resources/ratelimits) is a `422` too, with `"loc": ["body"]` and a `msg` that starts with `Value error, Prompt is too long for`. It is checked before any agent runs, and with `stream: true` it comes back as this JSON, not as a stream.
+
 ---
 
 ## Examples

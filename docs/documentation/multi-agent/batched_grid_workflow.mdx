@@ -588,6 +588,7 @@ A failed agent is reported in place. The other agents' outputs are still returne
 - If one or more agents fail (e.g. a provider error), the response is a `200` with `status: "partial"`, and each failed agent's slot in `outputs` is `{"error": "<ExceptionType>: <message>"}` instead of its output. The run is billed as usual: every agent's tokens plus `cost_per_agent` for every agent, including the failed ones.
 - If every agent fails, nothing is charged. The status comes from the first failed agent, in `outputs` order, whose model provider call failed: `404` when the provider doesn't serve the model, `400` when it rejected the request, `429` when it is rate limiting, and `502` for any other provider failure. The detail names the model and ends "Nothing was charged." When no agent's provider call failed (for example, a tool raised), the request returns `502` with the first agent's error.
 - If `agent_completions` or `tasks` is missing or empty, a task is blank, or the two differ in length, the request fails with a `422` before any agent runs, and nothing is charged. If agent construction fails, it fails with a single `400` before any agent runs, and nothing is charged. The `detail` of a run-time error starts with `"BatchedGridWorkflowCompletionError: "`.
+- If an agent's prompt and its own task are longer than that agent's model's [context window](/docs/documentation/resources/ratelimits), the whole request fails with a `422` before any agent runs, and nothing is charged.
 
 One of two agents failed:
 ```json
@@ -652,7 +653,7 @@ The API returns standard HTTP status codes:
 - **401**: Unauthorized (invalid API key)
 - **402**: Payment required (insufficient credits)
 - **403**: Forbidden (account is not on a premium tier)
-- **422**: Validation error (`agent_completions` or `tasks` is missing, empty or has more than 50 entries, a task is blank, the two differ in length, two agents share an `agent_name`, `max_loops` is outside 1-50, or `imgs` is a non-empty list)
+- **422**: Validation error (`agent_completions` or `tasks` is missing, empty or has more than 50 entries, a task is blank, the two differ in length, two agents share an `agent_name`, `max_loops` is outside 1-50, `imgs` is a non-empty list, or an agent's prompt and task are longer than its model's context window)
 - **404, 400, 429 or 502**: Every agent failed, and nothing was charged. The status depends on the provider error (see Partial Failures)
 - **500**: Server error
 
