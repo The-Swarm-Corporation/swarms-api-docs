@@ -107,7 +107,7 @@ curl -N -X POST https://api.swarms.world/v1/advanced-research/completions \
 | `queued` | Submitted and waiting for a worker. |
 | `running` | Researching. `started_at` is set. |
 | `success` | Done. `report`, `sources`, `outputs` and `usage` are set. |
-| `failed` | Stopped early. `error` says why, `outputs` shows how far it got, and `usage` shows what the run used and was charged. |
+| `failed` | Stopped early. `error` is a short message that leaves out the model provider's error text, `outputs` shows how far it got, and `usage` shows what the run used and was charged. |
 
 To wait for the job instead of polling, pass `wait`: the request holds for up to that many seconds and answers as soon as the job ends. If the job is still running when the wait runs out, you get its current status, so call again to keep waiting.
 
@@ -195,7 +195,7 @@ curl "https://api.swarms.world/v1/advanced-research/completions/advanced-researc
 | `sources` | The sources the report cites, by citation number: `number`, `title`, `url` and `published_date` (YYYY-MM-DD, or empty when unknown). |
 | `outputs` | The run's conversation, in order: the query (`human`), the lead researcher's plan for each round (`Director-Agent`), each search subagent's findings (`Worker-Search-Agent-1`, `Worker-Search-Agent-2`, ...) and the final cited report (`Citation-Agent`). Each entry has `role`, `content` (text, or an object for a plan or findings) and `timestamp`. A job that fails partway returns the conversation up to where it stopped. |
 | `usage` | Tokens over every agent call, the web searches made, and the total charged. |
-| `error` | Why the job failed, when `status` is `failed`. |
+| `error` | A short message saying the job failed, when `status` is `failed`. It leaves out the model provider's error text. |
 | `execution_time` | Seconds the run took. |
 
 A job you can't see, because it doesn't exist or belongs to another account, returns `404`. Jobs are kept for 24 hours here; the finished result stays available from [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup) after that.
