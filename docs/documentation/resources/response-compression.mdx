@@ -69,6 +69,7 @@ In this example the client accepts Zstandard and LZ4 at equal (default) priority
 - Treats `q=0` as "do not use this encoding"
 - Treats `*` as "any encoding" and responds with GZip, since every client can decode it
 - Returns the response uncompressed if no supported encoding is acceptable
+- Reads every `Accept-Encoding` header on the request: values sent on several header lines count as one comma-separated list, in the order they arrive
 
 ## Benefits
 
