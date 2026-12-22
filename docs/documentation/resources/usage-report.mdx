@@ -145,7 +145,7 @@ MCP servers and the `web_scraper` tool have no fee of their own; only the tokens
 
 `GET /v1/account/logs` returns the completions your account has run, newest first, across all of your API keys (including revoked ones). Only rows logged as `completion` are returned, and rows containing client IP information are left out. Each row holds the completion's response body, not the prompt you sent.
 
-For `/v1/chat/completions`, `/v1/responses` and `/v1/messages`, streamed or not, a row's `data.id` is the `id` the reply returned (`chatcmpl-`, `resp_` or `msg_`), so you can match a reply to its log row. Older rows from non-streamed `/v1/responses` and `/v1/messages` requests have a `chatcmpl-` id instead.
+For `/v1/chat/completions`, `/v1/responses` and `/v1/messages`, a row's `data.id` matches the top-level `id` of a non-streamed reply, or the id in a streamed reply's first event (`chat.completion.chunk`, `response.created` or `message_start`). Older rows from non-streamed `/v1/responses` and `/v1/messages` requests have a `chatcmpl-` id instead.
 
 How much of that history you can read depends on your plan:
 
