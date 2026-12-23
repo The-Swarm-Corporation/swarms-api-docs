@@ -425,7 +425,7 @@ Use the `Retry-After` header to implement automatic retry on 429 responses:
 ## Best Practices
 
 1. **Check `Remaining-Minute` before sending requests** — if it's low, slow down or queue requests.
-2. **Use `Retry-After` on 429s** — don't guess the wait time, the header tells you exactly how long.
+2. **Use `Retry-After` on 429s** — don't guess the wait time, the header tells you exactly how long. It is rounded up to a whole second, and so is `X-RateLimit-Reset`.
 3. **Log your tier** — use `X-RateLimit-Tier` to confirm your account is on the expected plan.
 4. **Build dashboards** — track `Remaining-Day` over time to understand your usage patterns and plan upgrades.
 
