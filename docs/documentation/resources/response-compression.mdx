@@ -8,7 +8,7 @@ The Swarms API uses intelligent response compression to significantly reduce pay
 
 The API implements a dynamic compression middleware that automatically compresses HTTP responses based on:
 
-- **Response size**: Only compresses bodies larger than 500 bytes and no larger than 8 MiB
+- **Response size**: Only compresses bodies larger than 500 bytes and no larger than 32 MiB
 - **Client support**: Negotiates the algorithm via the `Accept-Encoding` header (including q-values)
 - **Compression efficiency**: Only applies compression if it actually reduces the response size
 
@@ -34,7 +34,7 @@ The compression middleware automatically:
 
 1. **Parses client preferences**: Reads the `Accept-Encoding` header, ordering encodings by their q-values. An encoding with `q=0` is explicitly excluded; a `*` wildcard means any encoding is acceptable
 2. **Selects the algorithm**: Walks the client's encodings in preference order and picks the first one the server supports. If only `*` matches, GZip is used, since every client can decode it
-3. **Checks response size**: Only compresses bodies larger than 500 bytes and no larger than 8 MiB
+3. **Checks response size**: Only compresses bodies larger than 500 bytes and no larger than 32 MiB
 4. **Validates compression**: Only applies if the compressed size is smaller than the original
 5. **Sets headers**: Sets `Content-Encoding`, updates `Content-Length` to the compressed size, and appends `Accept-Encoding` to the `Vary` header
 
@@ -42,7 +42,7 @@ The compression middleware automatically:
 
 ```
 Request → Parse Accept-Encoding (q-values) → Select Algorithm →
-Check Size (500 bytes < body ≤ 8 MiB) → Compress → Validate → Return Compressed Response
+Check Size (500 bytes < body ≤ 32 MiB) → Compress → Validate → Return Compressed Response
 ```
 
 ### Responses That Are Never Compressed
@@ -52,7 +52,7 @@ The middleware passes these responses through unmodified:
 - **Streaming responses**, including Server-Sent Events (`text/event-stream`) — events must be flushed immediately, not buffered
 - **Already-encoded responses** — anything that already has a `Content-Encoding` header is never re-compressed
 - **Small responses** — bodies of 500 bytes or less
-- **Large responses** — bodies over 8 MiB (bounds server buffering memory)
+- **Large responses** — bodies over 32 MiB (bounds server buffering memory)
 - **Responses where compression doesn't help** — if the compressed body isn't smaller, the original is returned
 
 ### Client Preferences
@@ -285,7 +285,7 @@ Modern HTTP clients (requests, fetch, axios) automatically handle compression an
 ### Size Thresholds
 
 - **Minimum (500 bytes)**: Bodies of 500 bytes or less are not compressed — compression overhead exceeds the benefit for tiny payloads, where network latency is the bottleneck anyway
-- **Maximum (8 MiB)**: Bodies larger than 8 MiB are passed through uncompressed to bound the memory used for buffering responses on the server
+- **Maximum (32 MiB)**: Bodies larger than 32 MiB are passed through uncompressed to bound the memory used for buffering responses on the server
 
 ### Compression Method Selection
 
@@ -329,7 +329,7 @@ The Swarms API's automatic response compression:
 - **Works transparently** with no configuration needed
 - **Supports Zstandard, LZ4, and GZip**, preferring Zstandard, then LZ4, when the client accepts them
 - **Respects client preferences** via the Accept-Encoding header, including q-values (`q=0` excludes an encoding; `*` accepts any)
-- **Only compresses when it helps** — bodies between 500 bytes and 8 MiB, and only if the result is actually smaller
+- **Only compresses when it helps** — bodies between 500 bytes and 32 MiB, and only if the result is actually smaller
 - **Never touches streaming (SSE) or already-encoded responses**
 - **Compatible with all clients** that support standard HTTP compression
 
