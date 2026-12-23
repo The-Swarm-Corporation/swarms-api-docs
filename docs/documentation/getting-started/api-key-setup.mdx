@@ -16,6 +16,8 @@ This guide provides step-by-step instructions for obtaining and configuring your
 
 **Benefit**: New users automatically receive free API credits upon successful signup. Check `GET /v1/account/credits` (or the platform dashboard) for your current balance. Free credits don't pay for API usage: billable endpoints require a purchased credit balance above \$1.00 and return **402** at or below it.
 
+**Payment required**: an account must have paid before any `/v1` request is accepted. An account counts as paid when it has a purchased credit balance above \$0, a premium tier, a current paid subscription, or a paid invoice. Until then every `/v1` endpoint, including read endpoints such as `/v1/models` and `/v1/account/credits`, returns **403** with `error.type` set to `payment_required`. Buy credits or subscribe at [cloud.swarms.world/settings](https://cloud.swarms.world/settings); the API picks up the payment within about 30 seconds.
+
 #### Step 2: Generate Your API Key
 
 1. Log into your Swarms account
@@ -81,6 +83,7 @@ A successful response returns your current credit balance, confirming the key is
 
 * Only purchased credits pay for API usage. Free and referral credits still show in `GET /v1/account/credits`, but they are never spent
 * Billable endpoints (`/v1/agent/completions`, `/v1/swarm/completions`, `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/auto-agent-builder/completions`, and the Premium endpoints) require a purchased credit balance above \$1.00; at or below \$1.00 they return **402**
+* An account that has never paid gets **403** (`payment_required`) on every `/v1` endpoint, whatever its free credit balance
 * Buy credits at [cloud.swarms.world/settings](https://cloud.swarms.world/settings)
 * Check your current balance anytime with `GET /v1/account/credits`
 
