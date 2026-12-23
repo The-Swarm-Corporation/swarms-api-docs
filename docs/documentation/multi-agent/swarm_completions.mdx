@@ -341,6 +341,7 @@ A run that sets `tasks` (an array of task strings, run one after another via `Sw
 | `429` | Rate limit exceeded |
 | `500` | Internal server error |
 | `502` | `HierarchicalSwarm` only: the director returned no valid orders, so no agent ran. Nothing is charged |
+| `503` | An agent's model is currently unavailable. Use another model, or retry later. Nothing is charged |
 
 ### HTTPValidationError
 

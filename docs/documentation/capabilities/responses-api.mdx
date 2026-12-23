@@ -215,6 +215,7 @@ Errors use the OpenAI error shape, so the OpenAI SDK's exception classes work:
 | 404 | Unknown model, with `code: "model_not_found"` |
 | 405 | The wrong HTTP method, e.g. `GET /v1/responses`. The `Allow` header names the method the route takes |
 | 429 | Rate limit exceeded |
+| 503 | The model is currently unavailable. Use another model, or retry later. Nothing is charged |
 
 As on `/v1/chat/completions`, 401 and 402 come from the authentication layer in the Swarms shape (`error.type`, `error.message`, `error.detail`, `error.status_code`). See [Error Response Schema](/docs/documentation/capabilities/openai-compatible#error-response-schema).
 

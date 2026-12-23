@@ -196,6 +196,7 @@ Errors from this endpoint use the Anthropic error shape, so the Anthropic SDK's 
 | 405 | `invalid_request_error` | The wrong HTTP method, e.g. `GET /v1/messages`. The `Allow` header names the method the route takes |
 | 429 | `rate_limit_error` | Rate limit exceeded |
 | 500, 502 | `api_error` | Internal error, or the model provider failed (nothing is charged) |
+| 503 | `api_error` | The model is currently unavailable. Use another model, or retry later (nothing is charged) |
 
 A missing or invalid API key (401), and a purchased credit balance at or below \$1.00 (402), are rejected by the authentication layer before the request reaches this endpoint. Those bodies use the Swarms shape instead, `{"error": {"type": "authentication_error" | "insufficient_credits", "message": ..., "detail": ..., "status_code": ...}}`. The Anthropic SDK still raises `AuthenticationError` or an `APIStatusError` for them by status code.
 
