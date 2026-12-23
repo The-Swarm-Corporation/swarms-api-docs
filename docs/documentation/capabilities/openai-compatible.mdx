@@ -196,7 +196,7 @@ When `stream: true` is set, the response is returned as Server-Sent Events (SSE)
 |---|---|---|
 | `index` | `integer` | Always `0` |
 | `delta` | `object` | Incremental content — see stream sequence below |
-| `finish_reason` | `string` or `null` | `null` during streaming. On the final chunk, `"stop"`, `"tool_calls"` or `"length"`, as in the non-streaming [Choice Object](#choice-object) |
+| `finish_reason` | `string` or `null` | `null` during streaming. On the final chunk, `"stop"`, `"tool_calls"` or `"length"`, as in the non-streaming [Choice Object](#choice-object). `"length"` is also sent when the provider stopped at `max_tokens` before any text, for example a Gemini thinking model that spent the whole budget reasoning: the stream then has no content chunks |
 
 ### Stream Sequence
 
