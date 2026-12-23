@@ -145,6 +145,7 @@ If no node produces output, the request fails with the provider's error instead 
 | `404` | The provider doesn't serve the requested model |
 | `400` | The provider rejected the request |
 | `429` | The provider is rate limiting |
+| `503` | The model is currently unavailable. Use another model, or retry later |
 | `502` | Any other provider failure, or no node produced output |
 
 ## Examples

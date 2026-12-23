@@ -1329,7 +1329,7 @@ The API returns appropriate HTTP status codes and error messages:
 - **503 Service Unavailable**: `Unable to verify your subscription status. Retry in a few seconds.`, when a premium-only model is requested and the subscription lookup fails. Retry; it is not a tier answer
 - **503 Service Unavailable**: `Failed to retrieve credit balance. Try again shortly.`, when the credit balance can't be read before the run. Retry; it says nothing about your balance
 
-The 4xx and 503 errors above are returned before the agent runs, so nothing is charged. A `422` from schema validation has this shape:
+The 4xx and 503 errors above are returned before the agent runs, so nothing is charged. A `503` can also mean the model is unavailable (see [Provider errors](#provider-errors)). A `422` from schema validation has this shape:
 
 ```json
 {
@@ -1345,16 +1345,17 @@ The 4xx and 503 errors above are returned before the agent runs, so nothing is c
 
 ### Provider errors
 
-When the model provider fails the call, the API returns the provider's reason instead of an empty result. Nothing is charged:
+When the model provider fails the call, the API returns one of these errors, whether the run came back empty or failed partway. In `/v1/agent/batch/completions`, the same status and message appear in that request's entry in `results`. Nothing is charged:
 
 | Status | When | Message |
 |--------|------|---------|
 | `404` | The provider does not serve the model | `The provider does not serve model '<model>': <provider reason>. Nothing was charged.` |
 | `400` | The provider rejected the request (decommissioned model, unsupported parameter, context too long) | `The provider rejected the request for model '<model>': <provider reason>. Nothing was charged.` |
 | `429` | The provider is rate limiting the model | `The provider is rate limiting model '<model>'. Retry shortly. Nothing was charged.` |
+| `503` | The model is currently unavailable | `Model '<model>' is currently unavailable. Use another model, or retry later. Nothing was charged.` |
 | `502` | Any other provider failure (outage, timeout) | `The provider for model '<model>' failed (<ErrorType>). Retry, or use another model. Nothing was charged.` |
 
-The `429` and `502` are safe to retry. If a run returns no output and the provider reported no error, the API returns **HTTP 400** with a detail message like `Agent '<name>' produced no output for this task. Nothing was charged...` instead of a success response.
+The `429` and `502` are safe to retry. A `503` can last longer, so switch to another model or set `fallback_models`. If a run returns no output and the provider reported no error, the API returns **HTTP 400** with a detail message like `Agent '<name>' produced no output for this task. Nothing was charged...` instead of a success response.
 
 ## Rate Limits
 

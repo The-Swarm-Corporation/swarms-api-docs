@@ -248,6 +248,7 @@ Any other value, including the removed `reasoning-duo`, `reasoning-agent`, `ire`
 | `422` | Malformed request body (e.g. invalid `swarm_type`, `num_samples` outside 1–2000, `max_loops` outside 1–50, or a `null` `agent_name` or `model_name`). Nothing runs and nothing is charged |
 | `429` | Rate limit exceeded |
 | `500` | The reasoning agent failed while running |
+| `503` | The model is currently unavailable. Use another model, or retry later. Nothing is charged |
 
 <Note>
 This endpoint is both premium-only and billable, so a request is checked, in order, for: API key presence (401), API key validity (401), credit balance (402), and premium tier (403) — all before the reasoning agent runs. Then `model_name` is checked before the prompt's length, so an unknown model returns `404` even when the prompt is also over your tier's token limit. Every error from this pre-flight check is returned in the shape `{"error": {"type": ..., "message": ..., "detail": ..., "status_code": ...}}`.
