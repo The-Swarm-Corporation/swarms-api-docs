@@ -172,8 +172,8 @@ A tool's arguments are the endpoint's JSON body fields, plus its path and query 
 | `agent_config` | object | **Yes** | The agent specification. See [AgentSpec](/docs/documentation/capabilities/agent#agentspec-object) |
 | `task` | string | No | The task for the agent to complete |
 | `history` | object \| array | No | Prior turns to continue from |
-| `img` | string | No | A single image, as an `https://` URL or base64 |
-| `imgs` | array of string | No | Several images |
+| `img` | string | No | A single image, as an `https://` URL or base64, at most 10 MB as base64 text |
+| `imgs` | array of string | No | Several images, at most 50 |
 | `tools_enabled` | array of string | No | Built-in tools: `auto_search`, `web_scraper` |
 
 ### `run_swarm`
