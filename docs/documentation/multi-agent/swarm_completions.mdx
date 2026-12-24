@@ -111,7 +111,7 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `agent_name` | `string \| null` | — | Unique name identifying the agent's role within the swarm |
+| `agent_name` | `string \| null` | — | Unique name identifying the agent's role within the swarm. At most 100 characters; a blank or longer name returns `422` |
 | `description` | `string \| null` | — | Explanation of the agent's purpose and capabilities |
 | `system_prompt` | `string \| null` | — | Initial instruction guiding the agent's behavior |
 | `marketplace_prompt_id` | `string \| null` | — | ID of a [marketplace prompt](/docs/marketplace/prompts-api) to use as the system prompt, retrieved automatically |

@@ -58,7 +58,7 @@ Each agent in the `agents` array can be configured with the following parameters
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `agent_name` | `string` | No | - | The unique name assigned to the agent, which identifies its role and functionality within the swarm. |
+| `agent_name` | `string` | No | - | The unique name assigned to the agent, which identifies its role and functionality within the swarm. At most 100 characters; a blank or longer name returns `422` |
 | `description` | `string` | No | - | A detailed explanation of the agent's purpose, capabilities, and any specific tasks it is designed to perform. |
 | `system_prompt` | `string` | No | - | The initial instruction or context provided to the agent, guiding its behavior and responses during execution. |
 | `marketplace_prompt_id` | `string` | No | - | The ID of a prompt from the Swarms marketplace to use as the system prompt. If provided, the prompt will be automatically retrieved from the marketplace. |

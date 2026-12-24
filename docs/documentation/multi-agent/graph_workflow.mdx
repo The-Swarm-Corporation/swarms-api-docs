@@ -63,7 +63,7 @@ Each node accepts every [AgentSpec](/docs/documentation/capabilities/agent#agent
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `agent_name` | `string` | Yes | - | Unique name identifying the agent (used as node ID) |
+| `agent_name` | `string` | Yes | - | Unique name identifying the agent (used as node ID). At most 100 characters; a blank or longer name returns `422` |
 | `description` | `string` | No | `null` | Description of the agent's purpose and capabilities |
 | `system_prompt` | `string` | No | `null` | Initial instruction or context provided to the agent |
 | `model_name` | `string` | No | `"claude-sonnet-5"` | AI model to use (e.g., "gpt-5.4", "gpt-5.4-mini", "claude-sonnet-5") |
