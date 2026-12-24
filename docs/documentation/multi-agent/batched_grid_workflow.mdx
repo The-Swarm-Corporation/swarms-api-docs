@@ -544,7 +544,7 @@ Each entry accepts every [AgentSpec](/docs/documentation/capabilities/agent#agen
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `agent_name` | string | Yes | Unique name for the agent; keys this agent's entry in `outputs`. Omitting it (without a `marketplace_prompt_id`) returns `400` "Missing agent_name or marketplace_prompt_id". Two entries with the same `agent_name` return `422` before any agent runs or is charged |
+| `agent_name` | string | Yes | Unique name for the agent; keys this agent's entry in `outputs`. At most 100 characters; a blank or longer name returns `422`. Omitting it (without a `marketplace_prompt_id`) returns `400` "Missing agent_name or marketplace_prompt_id". Two entries with the same `agent_name` return `422` before any agent runs or is charged |
 | `description` | string | No | Description of the agent's role |
 | `system_prompt` | string | No | System prompt defining agent behavior |
 | `model_name` | string | No | Model to use (e.g., "gpt-5.4", "gpt-5.4-mini"); defaults to `claude-sonnet-5` |

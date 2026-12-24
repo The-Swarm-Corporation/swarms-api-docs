@@ -129,7 +129,7 @@ Send these fields in the JSON body of `POST /v1/reasoning-agent/completions` (th
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `agent_name` | `string` | `"reasoning-agent"` | The unique name assigned to the reasoning agent |
+| `agent_name` | `string` | `"reasoning-agent"` | The unique name assigned to the reasoning agent. At most 100 characters; a blank or longer name returns `422` |
 | `description` | `string` | `"A reasoning agent that can answer questions and help with tasks."` | A detailed explanation of the reasoning agent's purpose and capabilities |
 | `model_name` | `string` | `"claude-sonnet-5"` | The name of the AI model that the reasoning agent will utilize |
 | `system_prompt` | `string` | `None` | The initial instruction or context provided to the reasoning agent |
@@ -137,7 +137,7 @@ Send these fields in the JSON body of `POST /v1/reasoning-agent/completions` (th
 | `swarm_type` | `string` | `"self-consistency"` | The reasoning agent type — pass one of the 4 values listed above |
 | `num_samples` | `integer` | `1` | How many independent answers `self-consistency` and `consistency-agent` generate before aggregating. Between 1 and 2000; `0`, a negative value, `null` or anything above 2000 returns `422`. Ignored by `AgentJudge` and `ReflexionAgent` |
 | `output_type` | `string` | — | Not part of the request schema: a value sent here is ignored, and responses always use `dict-all-except-first` |
-| `memory_capacity` | `integer` | `None` | The memory capacity for a `ReflexionAgent` |
+| `memory_capacity` | `integer` | `None` | The most entries a `ReflexionAgent` keeps in long-term memory. Between 1 and 100; anything outside that range returns `422`. Omit it for 6. Only `ReflexionAgent` uses it |
 | `task` | `string` | `None` | The task to be completed by the reasoning agent |
 
 <Note>

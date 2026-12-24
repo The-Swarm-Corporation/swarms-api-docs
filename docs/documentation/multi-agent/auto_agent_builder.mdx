@@ -74,7 +74,7 @@ Each entry in `agents` is a complete `AgentSpec`. The builder writes these four 
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `agent_name` | `string` | Name the builder chose for the agent. |
+| `agent_name` | `string` | Name the builder chose for the agent. A name of 100 characters or more is cut to 100 and ends with the agent's place in the roster, such as `-2`. |
 | `description` | `string` | What the agent is responsible for. |
 | `system_prompt` | `string` | Full system prompt the builder wrote for the agent. |
 | `model_name` | `string` | Model the builder selected for the agent. |
