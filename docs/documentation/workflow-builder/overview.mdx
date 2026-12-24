@@ -81,7 +81,7 @@ Each node exposes the full agent schema. The model field accepts any model id th
 | `reasoning_enabled` | Enable reasoning, with `reasoning_effort` and `thinking_tokens` |
 | `tool_call_summary` | Summarize tool-call output |
 | `mcp_url` | Connect the agent to an MCP server |
-| `selected_tools` | Restrict the autonomous looper to a chosen set of tools |
+| `selected_tools` | Only takes effect when `max_loops` is `auto`, and is ignored otherwise. Restrict the autonomous looper to a chosen set of tools |
 | `llm_args` | Extra model arguments such as `top_p` or `frequency_penalty` |
 
 <Tip>
