@@ -589,6 +589,8 @@ Each tool follows the OpenAI function calling format:
 }
 ```
 
+A function tool needs `type: "function"` and a `function` object with a `name`, and two function tools in one list can't share a name. A list that breaks this rule, or has an empty entry, returns 422 before the agent runs, so nothing is charged. The error gives the position of the bad entry, counted from 0, and the name when it repeats. On `/v1/chat/completions`, the same rule applies to `tools` and returns 400.
+
 ### Example: Agent with Tools
 
 <Tabs>

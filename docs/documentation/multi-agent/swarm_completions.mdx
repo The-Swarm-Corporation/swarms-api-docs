@@ -137,7 +137,7 @@ Each entry in `agents` is an `AgentSpec`. Every field is optional.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `max_loops` | `integer \| string \| null` | `1` | Iterations for this agent. An integer **1 to 50**, or `"auto"` to let the system decide from task complexity |
-| `tools_list_dictionary` | `array[object] \| null` | — | Tool definitions the agent can call |
+| `tools_list_dictionary` | `array[object] \| null` | — | Tool definitions the agent can call. Function tools need unique names; a malformed or repeated one returns 422 |
 | `selected_tools` | `string \| array[string] \| null` | all safe defaults | Restricts which tools the autonomous looper may use when `max_loops="auto"` |
 | `tool_call_summary` | `boolean \| null` | `true` | Have the agent summarize its tool calls |
 | `mcp_url` | `string \| MCPConnection \| null` | — | A single MCP server: an `https://` URL string for an unauthenticated server, or a connection object for auth/transport |
