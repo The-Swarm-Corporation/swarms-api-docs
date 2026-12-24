@@ -15,7 +15,7 @@ description: "Pass sampling options such as stop sequences, a seed, penalties an
 | `presence_penalty` | Encourages new topics over ones already mentioned (typically -2.0 to 2.0) |
 | `logit_bias` | Raises or lowers the odds of specific token IDs |
 | `top_k` | Samples only from the k most likely tokens |
-| `top_p` | Nucleus sampling; the same as the agent's own `top_p` field |
+| `top_p` | Nucleus sampling, a number from 0 to 1; the same as the agent's own `top_p` field. Set it in one place: two different values return `422` |
 | `response_format` | Asks for structured output, for example `{"type": "json_object"}` for JSON mode |
 
 Only these eight keys are accepted. Any other key returns `422` and names the accepted keys. That includes `temperature` and `max_tokens`, which are agent fields of their own, and any key that would change where the request goes, such as an API key or base URL.
