@@ -531,8 +531,8 @@ To refine several *different* topics in parallel, issue one request per topic (l
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | No | The name of the batched grid workflow. Echoed in the response, as `null` when omitted |
-| `description` | string | No | A description of what the workflow does. Echoed in the response, as `null` when omitted |
+| `name` | string | No | The name of the batched grid workflow, echoed in the response (default: `batched-grid-workflow`, also used for an empty string) |
+| `description` | string | No | A description of what the workflow does, echoed in the response (default: `Runs each agent on its own paired task, concurrently`, also used for an empty string) |
 | `agent_completions` | array | Yes | List of agent configurations (see AgentSpec below). Paired 1:1 by index with `tasks`. At least 1 and at most 50 entries; a missing or empty list returns `422` |
 | `tasks` | array | Yes | List of task strings, one per agent, matched by index to `agent_completions`. At least 1 and at most 50 entries, and every task must contain text. Must be the same length as `agent_completions`. A missing or empty list, a blank task or a length mismatch returns `422` before any agent runs |
 | `max_loops` | integer | No | Number of times to rerun the same agent/task pairs, reusing the same agent instances (default: 1). Must be between 1 and 50 — values outside that range are rejected with a `422` validation error |
@@ -560,8 +560,8 @@ Each entry accepts every [AgentSpec](/docs/documentation/capabilities/agent#agen
 | Field | Type | Description |
 |-------|------|-------------|
 | `job_id` | string | Unique identifier for the workflow execution |
-| `name` | string or null | Name of the workflow; `null` when the request omitted it |
-| `description` | string or null | Description of the workflow; `null` when the request omitted it |
+| `name` | string | Name of the workflow, or `batched-grid-workflow` when the request omitted it |
+| `description` | string | Description of the workflow, or `Runs each agent on its own paired task, concurrently` when the request omitted it |
 | `status` | string | `"success"` when every agent ran; `"partial"` when at least one agent failed and its slot in `outputs` holds an error object. A run where every agent fails returns an error status instead (`400`, `404`, `429` or `502`). See Partial Failures |
 | `outputs` | array | One entry per loop (length == `max_loops`); each entry maps every agent's name to its output for that loop, or to `{"error": "<ExceptionType>: <message>"}` if that agent failed |
 | `usage` | object | Token usage and cost information |
