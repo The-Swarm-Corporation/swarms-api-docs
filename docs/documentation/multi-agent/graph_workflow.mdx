@@ -45,8 +45,8 @@ headers = {
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `name` | `string` | No | `null` | Unique identifier for the workflow |
-| `description` | `string` | No | `null` | Detailed description of the workflow's purpose |
+| `name` | `string` | No | `graph-workflow` | Name of the workflow, returned in the response. `null` or an empty string gives the default |
+| `description` | `string` | No | `Runs agents as the nodes of a directed graph` | Detailed description of the workflow's purpose. `null` or an empty string gives the default |
 | `agents` | `List[AgentSpec]` | Yes | - | List of agent specifications to use as nodes in the workflow graph, from 1 to 2,000. None, or more, returns 422, and so do repeated `agent_name` values, because node ids are keyed by name |
 | `edges` | `List[EdgeSpec]` | No | `null` | List of edges connecting nodes, each an object with a `source` and a `target` that name one of the agents. An edge naming no agent, or edges that form a cycle, return 422 |
 | `entry_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as starting points |
@@ -104,8 +104,8 @@ Each node accepts every [AgentSpec](/docs/documentation/capabilities/agent#agent
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `job_id` | `string` | Unique identifier for the workflow execution job |
-| `name` | `string` | Workflow name from input |
-| `description` | `string` | Workflow description from input |
+| `name` | `string` | Workflow name from input, or the default |
+| `description` | `string` | Workflow description from input, or the default |
 | `status` | `string` | `"success"` when at least one node answered |
 | `outputs` | `dict` | Results from all nodes in the workflow, keyed by agent name. When `max_loops` is above 1, it also has a `{agent_name}_loop_{n}` key for every node in every loop (`n` starts at 1); the plain keys hold the final loop. A node that failed holds an `"[ERROR] Agent <name> failed: ..."` string |
 | `usage` | `Usage` | Usage statistics including tokens and costs |
