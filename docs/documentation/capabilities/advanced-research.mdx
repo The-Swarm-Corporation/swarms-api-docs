@@ -113,10 +113,10 @@ To wait for the job instead of polling, pass `wait`: the request holds for up to
 
 | Query parameter | Type | Default | Description |
 | --------------- | ---- | ------- | ----------- |
-| `wait` | integer | `0` | Seconds to wait for the job to finish, 0 to 25. |
+| `wait` | integer | `0` | Seconds to wait for the job to finish, 0 to 300. Set your HTTP client's own timeout above it. |
 
 ```bash
-curl "https://api.swarms.world/v1/advanced-research/completions/advanced-research-23794456e6883ae19d722e885be5e65a?wait=25" \
+curl "https://api.swarms.world/v1/advanced-research/completions/advanced-research-23794456e6883ae19d722e885be5e65a?wait=300" \
   -H "x-api-key: $SWARMS_API_KEY"
 ```
 
@@ -224,7 +224,8 @@ while job["status"] not in ("success", "failed"):
     job = requests.get(
         f"{BASE_URL}/v1/advanced-research/completions/{job['job_id']}",
         headers=HEADERS,
-        params={"wait": 25},
+        params={"wait": 300},
+        timeout=330,
     ).json()
 
 if job["status"] == "success":
@@ -254,6 +255,6 @@ A run that fails partway is charged for the tokens and searches it used before i
 | `402` | Credit balance at or below the \$1.00 minimum (submit). |
 | `403` | Your plan isn't premium: Advanced Research is premium-only (submit). |
 | `404` | No job with that id on your account (fetch), or a research model is unavailable right now (submit). |
-| `422` | A field outside its limits, or `wait` over 25. |
+| `422` | A field outside its limits, or `wait` over 300. |
 | `429` | Rate limit exceeded. |
 | `503` | Web search is unavailable, or the job could not be looked up right now. Retry shortly. |
