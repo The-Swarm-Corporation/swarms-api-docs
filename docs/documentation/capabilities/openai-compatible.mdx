@@ -255,7 +255,7 @@ Errors raised by the authentication layer, before the request reaches this endpo
 
 | HTTP Status | `type` | When |
 |---|---|---|
-| 400 | `invalid_request_error` | Malformed request, validation failure, missing required fields, a parameter the model rejects, or `"Model 'X' produced no output for this request. Nothing was charged."` |
+| 400 | `invalid_request_error` | Malformed request, validation failure, missing required fields, a parameter the model rejects, `"Model 'X' produced no output for this request. Nothing was charged."`, or a model that used all of `max_tokens` on hidden reasoning before writing an answer. Raise `max_tokens` for that one; nothing is charged |
 | 401 | `authentication_error` | Missing or invalid API key (Swarms shape, see above) |
 | 402 | `insufficient_credits` | Purchased credit balance at or below \$1.00 (Swarms shape, see above) |
 | 403 | `invalid_request_error` | A free-tier key asked for a premium-only model. `code` is `null` |
