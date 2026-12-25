@@ -112,6 +112,7 @@ The endpoint bills one builder-agent call:
 | `429` | Rate limit exceeded, or the builder's model provider is rate limiting the model. |
 | `500` | Unexpected server error. |
 | `502` | The builder's model provider failed for another reason, such as an outage. |
+| `503` | The builder's model is currently unavailable. Use another model, or retry later. |
 
 When the builder's model call fails, nothing is charged, and the `detail` names the model. For example, `"The provider is rate limiting model 'gpt-5.4'. Retry shortly. Nothing was charged."`
 
