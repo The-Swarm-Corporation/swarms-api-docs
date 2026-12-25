@@ -104,12 +104,17 @@ The endpoint bills one builder-agent call:
 
 | Status | Meaning |
 |--------|---------|
-| `400` | An Ollama `model_name`, or the builder produced no usable configs. |
+| `400` | An Ollama `model_name`, the builder produced no usable configs, or the builder's model provider rejected the request. |
 | `401` | Missing or invalid API key. |
 | `402` | Account credit balance at or below $1.00. |
+| `404` | The builder's model provider does not serve the model. |
 | `422` | Request failed schema validation (e.g. an empty `task`, or `max_agents` outside 1-100). |
-| `429` | Rate limit exceeded. |
+| `429` | Rate limit exceeded, or the builder's model provider is rate limiting the model. |
 | `500` | Unexpected server error. |
+| `502` | The builder's model provider failed for another reason, such as an outage. |
+| `503` | The builder's model is currently unavailable. Use another model, or retry later. |
+
+When the builder's model call fails, nothing is charged, and the `detail` names the model. For example, `"The provider is rate limiting model 'gpt-5.4'. Retry shortly. Nothing was charged."`
 
 ## Examples
 
