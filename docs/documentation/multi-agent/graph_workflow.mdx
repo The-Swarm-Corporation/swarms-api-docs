@@ -127,6 +127,8 @@ Graph Workflow bills $0.01 per agent plus each agent's provider-reported tokens,
 
 Only nodes that answered are billed. A node that fails pays no agent fee, and its `[ERROR]` text isn't counted as output tokens. The other nodes still run, and the request returns `200` with the failed node's `[ERROR]` string in `outputs`, so check `outputs` for values that start with `[ERROR]`. If every node fails, the request returns an error and nothing is charged (see below).
 
+An output that is empty or only whitespace is not an answer. An agent that gave no answer in any loop is not billed, and if no agent answered, the request fails as described below.
+
 ## Error Responses
 
 | Status Code | Description |
