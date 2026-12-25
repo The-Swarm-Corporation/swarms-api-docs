@@ -77,8 +77,8 @@ Each agent in the `agents` array can be configured with the following parameters
 | `mcp_configs` | `array[object]` | No | - | A plain list of MCP connections, each following the MCP Connection Configuration table below. An object such as `{"connections": [...]}` returns a 422. |
 | `mcp_urls` | `array[string \| object]` | No | - | Several MCP servers for the agent. Each entry is an `https://` URL string or a connection object. Tools from every server are combined. |
 | `streaming_on` | `boolean` | No | `false` | A flag indicating whether the agent should stream its output. |
-| `llm_args` | `object` | No | - | Sampling arguments to pass to the LLM. Accepted keys: `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `stop`, `seed`, `logit_bias` and `response_format`. Any other key returns a 422. |
-| `top_p` | `number` | No | - | The `top_p` parameter to pass to the LLM, from 0 to 1. |
+| `llm_args` | `object` | No | - | Sampling arguments to pass to the LLM. Accepted keys: `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `stop`, `seed`, `logit_bias` and `response_format`. Any other key, or a value of the wrong type or out of range, returns a 422. |
+| `top_p` | `number` | No | - | The `top_p` parameter to pass to the LLM, from 0 to 1. Set it here or in `llm_args`: two different values return a 422, and so does an `llm_args.top_p` that isn't `null` or a number from 0 to 1. |
 | `dynamic_temperature_enabled` | `boolean` | No | `false` | A flag indicating whether the agent should dynamically adjust its temperature based on the task. |
 | `tool_call_summary` | `boolean` | No | `true` | A parameter enabling an agent to summarize tool calls. |
 | `reasoning_effort` | `string` | No | - (unset) | The effort to put into reasoning, tracking the reasoning levels the installed litellm advertises. Options: `'minimal'`, `'low'`, `'medium'`, `'high'`, `'none'`, `'xhigh'`, `'ultra'`, `'max'`. `'max'` is the deepest tier and needs no beta header. At `'xhigh'` and above, pair with a large `max_tokens` so the model has room to think and answer. |

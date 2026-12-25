@@ -9,16 +9,18 @@ description: "Pass sampling options such as stop sequences, a seed, penalties an
 
 | Key | What it does |
 |---|---|
-| `stop` | A list of strings; the model stops writing when it produces one |
-| `seed` | An integer that makes sampling more repeatable across runs |
-| `frequency_penalty` | Discourages repeating the same tokens (typically -2.0 to 2.0) |
-| `presence_penalty` | Encourages new topics over ones already mentioned (typically -2.0 to 2.0) |
-| `logit_bias` | Raises or lowers the odds of specific token IDs |
-| `top_k` | Samples only from the k most likely tokens |
-| `top_p` | Nucleus sampling; the same as the agent's own `top_p` field |
-| `response_format` | Asks for structured output, for example `{"type": "json_object"}` for JSON mode |
+| `stop` | A string or a list of strings; the model stops writing when it produces one |
+| `seed` | A whole number that makes sampling more repeatable across runs |
+| `frequency_penalty` | Discourages repeating the same tokens, from -2 to 2 |
+| `presence_penalty` | Encourages new topics over ones already mentioned, from -2 to 2 |
+| `logit_bias` | An object that raises or lowers the odds of specific token IDs |
+| `top_k` | Samples only from the k most likely tokens; a whole number, 0 or more |
+| `top_p` | Nucleus sampling, a number from 0 to 1; the same as the agent's own `top_p` field. Set it in one place: two different values return `422` |
+| `response_format` | An object that asks for structured output, for example `{"type": "json_object"}` for JSON mode |
 
 Only these eight keys are accepted. Any other key returns `422` and names the accepted keys. That includes `temperature` and `max_tokens`, which are agent fields of their own, and any key that would change where the request goes, such as an API key or base URL.
+
+A value of the wrong type or out of range also returns `422`, and the error's `loc` names the key. Send numbers as numbers, not strings, and write `seed` and `top_k` without a decimal point (`7`, not `7.0`). A `null` value is accepted and isn't sent to the model.
 
 ### What This Example Shows
 
@@ -120,7 +122,7 @@ curl -X POST "https://api.swarms.world/v1/agent/completions" \
 
 ### Provider Support Varies
 
-The API checks that each key is on the list above, but the model provider decides whether it supports it. A key the provider rejects fails the request with the provider's error message. Some examples:
+The API checks each key and its value against the list above, but the model provider decides whether it supports it. A key the provider rejects fails the request with the provider's error message. Some examples:
 
 | Model | Works | Rejected by the provider |
 |---|---|---|
