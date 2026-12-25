@@ -143,9 +143,9 @@ If no node produces output, the request fails with the provider's error instead 
 | Status Code | Description |
 |-------------|-------------|
 | `404` | The provider doesn't serve the requested model |
-| `400` | The provider rejected the request |
+| `400` | The provider rejected the request, or no node produced output because a model used all of its `max_tokens` before writing an answer |
 | `429` | The provider is rate limiting |
-| `502` | Any other provider failure, or no node produced output |
+| `502` | Any other provider failure, or no node produced output for another reason |
 
 ## Examples
 
