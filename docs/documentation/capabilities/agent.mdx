@@ -1356,6 +1356,8 @@ When the model provider fails the call, the API returns the provider's reason in
 
 The `429` and `502` are safe to retry. If a run returns no output and the provider reported no error, the API returns **HTTP 400** with a detail message like `Agent '<name>' produced no output for this task. Nothing was charged...` instead of a success response.
 
+A model can also use all of `max_tokens` on hidden reasoning before it writes any text. That returns **HTTP 400** too, with the detail `Model '<model>' used all of max_tokens (<limit>) before writing an answer. Nothing was charged. Raise max_tokens and try again; hidden reasoning counts toward it.` A streamed run sends the same message in its `error` event.
+
 ## Rate Limits
 
 Rate limits are tier-based:
