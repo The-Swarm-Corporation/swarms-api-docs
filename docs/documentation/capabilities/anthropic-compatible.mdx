@@ -87,7 +87,7 @@ The SDK's `base_url` is `https://api.swarms.world`, without `/v1`: the Anthropic
 |---|---|---|---|---|
 | `model` | `string` | Yes | — | Model to use. See `GET /v1/models/available` for the models your key can use |
 | `max_tokens` | `integer` | Yes | — | Maximum tokens to generate, at least 1 |
-| `messages` | `List[object]` | Yes | — | `user` and `assistant` turns. `content` is a string or a list of `{"type": "text", "text": "..."}` blocks. The last turn must be a `user` turn |
+| `messages` | `List[object]` | Yes | — | `user` and `assistant` turns, at least one. `content` is a string or a list of `{"type": "text", "text": "..."}` blocks. The last turn must be a `user` turn |
 | `system` | `string` or `List[object]` | No | — | System prompt: a string or a list of text blocks |
 | `temperature` | `float` | No | — | Sampling temperature, 0 to 1. When omitted, the model's own default applies. Ignored for Claude 5 models, which don't accept it. |
 | `top_p` | `float` | No | — | Nucleus sampling cutoff, 0 to 1. Ignored for Claude 5 models, which don't accept it. |
@@ -95,7 +95,7 @@ The SDK's `base_url` is `https://api.swarms.world`, without `/v1`: the Anthropic
 
 ### Not Supported Yet
 
-These return **400** with `"Not supported yet: <names>"`, or a message naming the problem:
+These return **400** with a message naming the problem, such as `body: Value error, Not supported yet: tools`:
 
 - Any field not listed above, such as `tools` or `stop_sequences`, when set to a non-empty value
 - Image, document and any other non-`text` content blocks
@@ -182,14 +182,14 @@ Errors from this endpoint use the Anthropic error shape, so the Anthropic SDK's 
   "type": "error",
   "error": {
     "type": "invalid_request_error",
-    "message": "Not supported yet: tools"
+    "message": "body: Value error, Not supported yet: tools"
   }
 }
 ```
 
 | HTTP Status | `error.type` | When |
 |---|---|---|
-| 400 | `invalid_request_error` | An unsupported field or content block (named in the message), messages that don't end on a `user` turn, or a request body that fails validation, e.g. a missing `max_tokens` |
+| 400 | `invalid_request_error` | An unsupported field or content block (named in the message), an empty `messages` list or one that doesn't end on a `user` turn, or a request body that fails validation, e.g. a missing `max_tokens` |
 | 402 | `billing_error` | The charge for the run is larger than your purchased credit balance |
 | 403 | `permission_error` | A free-tier key asked for a premium-only model |
 | 404 | `not_found_error` | Unknown model |
