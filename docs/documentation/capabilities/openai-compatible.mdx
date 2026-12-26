@@ -91,6 +91,8 @@ The `url` field accepts HTTPS URLs, base64-encoded data URIs (`data:image/png;ba
 
 Image parts from every message are attached to the run, including images in earlier turns, and each one is billed \$0.02 on every request. Resending a chat history that contains images bills those images again.
 
+A user message can have images and no text. The model then gets the text `See the attached image.` with them.
+
 ### Validation Rules
 
 - At least one message with `role: "user"` is required
