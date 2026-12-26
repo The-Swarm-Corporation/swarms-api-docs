@@ -114,7 +114,7 @@ When `input` is a list, each item is a message:
 
 ### Not Supported Yet
 
-These return **400** with `"Not supported yet: <field>"` or a message naming the problem:
+These return **400**. The message has `Not supported yet: <field>` for a field, or the item's position in `input` and what is wrong with it:
 
 - `tools`
 - `previous_response_id`
@@ -198,9 +198,9 @@ Errors use the OpenAI error shape, so the OpenAI SDK's exception classes work:
 ```json
 {
   "error": {
-    "message": "Not supported yet: tools",
+    "message": "body: Value error, Not supported yet: tools",
     "type": "invalid_request_error",
-    "code": null,
+    "code": "invalid_request",
     "param": null
   }
 }
@@ -208,7 +208,7 @@ Errors use the OpenAI error shape, so the OpenAI SDK's exception classes work:
 
 | HTTP Status | When |
 |---|---|
-| 400 | An unsupported field or input item (named in the message), or a request body that fails validation (`code: "invalid_request"`) |
+| 400 | An unsupported field or input item (named in the message), or a request body that fails validation. `code` is `"invalid_request"`, or `null` when `input` has no user message or its last user message is empty |
 | 401 | Missing or invalid API key |
 | 402 | Purchased credit balance at or below \$1.00 |
 | 403 | A free-tier key asked for a premium-only model |
