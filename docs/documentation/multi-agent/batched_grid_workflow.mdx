@@ -575,7 +575,7 @@ Each entry accepts every [AgentSpec](/docs/documentation/capabilities/agent#agen
 | `output_tokens` | integer | Total output tokens across all loops and agents |
 | `total_tokens` | integer | Sum of input and output tokens |
 | `total_cost` | float | Total credits charged for the run: token costs plus `cost_per_agent` |
-| `cost_per_agent` | float | `0.01` credits per agent in `agent_completions`, including any agent that failed (charged once per request, not per loop) |
+| `cost_per_agent` | float | `0.01` credits per agent that answered in at least one loop (charged once per request, not per loop) |
 
 ## Pricing
 
@@ -585,7 +585,7 @@ BatchedGridWorkflow bills $0.01 per agent plus each agent's provider-reported to
 
 A failed agent is reported in place. The other agents' outputs are still returned:
 
-- If one or more agents fail (e.g. a provider error), the response is a `200` with `status: "partial"`, and each failed agent's slot in `outputs` is `{"error": "<ExceptionType>: <message>"}` instead of its output. The run is billed as usual: every agent's tokens plus `cost_per_agent` for every agent, including the failed ones.
+- If one or more agents fail (e.g. a provider error), the response is a `200` with `status: "partial"`, and each failed agent's slot in `outputs` is `{"error": "<ExceptionType>: <message>"}` instead of its output. Only the agents that answered in at least one loop are billed: their tokens plus the `0.01` fee for each. An agent that failed every loop adds nothing to the bill.
 - If every agent fails, nothing is charged. The status comes from the first failed agent, in `outputs` order, whose model provider call failed: `404` when the provider doesn't serve the model, `400` when it rejected the request, `429` when it is rate limiting, and `502` for any other provider failure. The detail names the model and ends "Nothing was charged." When no agent's provider call failed (for example, a tool raised), the request returns `502` with the first agent's error.
 - If `agent_completions` or `tasks` is missing or empty, a task is blank, or the two differ in length, the request fails with a `422` before any agent runs, and nothing is charged. If agent construction fails, it fails with a single `400` before any agent runs, and nothing is charged. The `detail` of a run-time error starts with `"BatchedGridWorkflowCompletionError: "`.
 - If an agent's prompt and its own task are longer than that agent's model's [context window](/docs/documentation/resources/ratelimits), the whole request fails with a `422` before any agent runs, and nothing is charged.
