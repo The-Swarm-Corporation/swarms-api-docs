@@ -101,6 +101,23 @@ Free tier users attempting to access these endpoints will receive a **403 Forbid
 
 The `detail` message is tailored per endpoint (naming the specific feature you tried to access).
 
+### Error Response When Your Plan Can't Be Checked
+
+If the API can't look up your plan, for example during a database outage, these endpoints return **503 Service Unavailable**. It says nothing about your plan, so retry after a few seconds:
+
+```json
+{
+  "error": {
+    "type": "service_unavailable",
+    "message": "Unable to verify your account",
+    "detail": "Unable to verify your subscription status. Retry in a few seconds.",
+    "status_code": 503
+  }
+}
+```
+
+If your credit balance can't be read, the response is the same except for the `detail`, which is `Failed to retrieve credit balance. Try again shortly.`
+
 ### Notes
 - These endpoints get the premium-tier rate limits, the same as every other endpoint on a premium account. See [Rate Limits](/docs/documentation/resources/ratelimits).
 - Ensure your API key is associated with a Pro, Ultra, or Premium subscription.
