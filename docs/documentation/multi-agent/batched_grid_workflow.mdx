@@ -656,6 +656,7 @@ The API returns standard HTTP status codes:
 - **422**: Validation error (`agent_completions` or `tasks` is missing, empty or has more than 50 entries, a task is blank, the two differ in length, two agents share an `agent_name`, `max_loops` is outside 1-50, `imgs` is a non-empty list, or an agent's prompt and task are longer than its model's context window)
 - **404, 400, 429 or 502**: Every agent failed, and nothing was charged. The status depends on the provider error (see Partial Failures)
 - **500**: Server error
+- **503**: Your plan or credit balance couldn't be looked up. Nothing ran and nothing was charged; retry after a few seconds
 
 Example error response for a length mismatch (HTTP 422):
 ```json

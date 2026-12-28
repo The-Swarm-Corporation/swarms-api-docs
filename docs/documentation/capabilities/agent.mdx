@@ -1326,7 +1326,7 @@ The API returns appropriate HTTP status codes and error messages:
 - **422 Unprocessable Entity**: Schema validation failures, for example a non-positive `max_loops` or `max_tokens`, a blocked or unknown `selected_tools` name, an `llm_args` key outside the accepted list, a non-`https://` or `stdio` MCP server, an `env:`/`${...}` MCP credential, or an image that is not base64, a `data:image` URI or an `https://` URL
 - **429 Too Many Requests**: Rate limit exceeded
 - **500 Internal Server Error**: Server-side processing errors
-- **503 Service Unavailable**: `Unable to verify your subscription status. Retry in a few seconds.`, when a premium-only model is requested and the subscription lookup fails. Retry; it is not a tier answer
+- **503 Service Unavailable**: `Unable to verify your subscription status. Retry in a few seconds.`, when the subscription lookup fails for a premium-only model or for the premium-only batch endpoint. Retry; it is not a tier answer
 - **503 Service Unavailable**: `Failed to retrieve credit balance. Try again shortly.`, when the credit balance can't be read before the run. Retry; it says nothing about your balance
 
 The 4xx and 503 errors above are returned before the agent runs, so nothing is charged. A `422` from schema validation has this shape:
