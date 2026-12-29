@@ -88,7 +88,7 @@ These limits control the amount of text processing allowed per request.
 
 - **Error**: The request is rejected before any agent runs, and nothing is charged. `/v1/agent/completions` returns a 400. `/v1/swarm/completions`, `/v1/swarm/batch/completions`, `/v1/graph-workflow/completions` and `/v1/batched-grid-workflow/completions` return a 422 validation error whose `type` is `value_error`. A streamed swarm (`stream: true`) gets the same 422 as JSON, and no stream opens. In `/v1/swarm/batch/completions`, one swarm past a window rejects the whole batch, and `loc` gives that swarm's index, for example `["body", 1]`
 
-- **Message**: On `/v1/agent/completions`: "Prompt is too long for gpt-4o-mini: 130,002 tokens, and its context window is 128,000 tokens. Shorten the task or history, or use a model with a larger context window." On the other routes, the 422's `msg`: "Value error, Prompt is too long for gpt-4o-mini: 130,002 tokens, and its context window is 128,000 tokens. Shorten the task, or use a model with a larger context window." (the model and counts reflect your request)
+- **Message**: On `/v1/agent/completions`: "Prompt is too long for gpt-4o-mini: 130,002 tokens (context window: 128,000)." On the other routes, the 422's `msg`: "Value error, Prompt is too long for gpt-4o-mini: 130,002 tokens (context window: 128,000)." (the model and counts reflect your request)
 
 #### **Prompt Length Limit**
 
@@ -100,7 +100,7 @@ These limits control the amount of text processing allowed per request.
 
 - **Error**: Returns 400 error if exceeded
 
-- **Message**: "Prompt is too long. Please provide a prompt that is less than 200,000 tokens. Current tier: Free. Upgrade to Premium for longer prompts at https://cloud.swarms.world/settings. If you are using a custom model, please check the token limit of the model." (the limit and tier reflect your plan)
+- **Message**: "Prompt is too long (limit 200,000 tokens, Current tier: Free). Upgrade at https://cloud.swarms.world/settings" (the limit and tier reflect your plan)
 
 ### 3. **Batch Processing Limits**
 
@@ -203,7 +203,7 @@ When rate limits are exceeded, you'll receive a 429 status code:
 
 ```json
 {
-  "detail": "Rate limit exceeded for minute window(s). Upgrade to Premium for increased limits (2,000/min, 10,000/hour, 100,000/day) at https://cloud.swarms.world/settings. See https://docs.swarms.ai/docs/documentation/resources/ratelimits for current limits and how they are counted."
+  "detail": "Rate limit exceeded (minute). Upgrade to Premium (2,000/min, 10,000/hr, 100,000/day) at https://cloud.swarms.world/settings"
 }
 ```
 
