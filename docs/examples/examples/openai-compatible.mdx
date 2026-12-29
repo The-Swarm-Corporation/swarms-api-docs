@@ -916,7 +916,7 @@ Use `max_loops` to let the agent iterate on its own output — useful for comple
 
 ## 6. Model Discovery
 
-The SDK's built-in model listing works too — `GET /v1/models` returns every model available to your account (filtered by subscription tier) in the standard OpenAI list format. Each entry also carries a `pricing` object with the model's price per 1M input and output tokens (USD, 15% service fee included) and its `price_source`.
+The SDK's built-in model listing works too — `GET /v1/models` returns every model available to your account (filtered by subscription tier) in the standard OpenAI list format. A model is left out once its provider's shutdown date arrives. Each entry also carries a `pricing` object with the model's price per 1M input and output tokens (USD, 15% service fee included) and its `price_source`.
 
 <Tabs>
   <Tab title="Python">
