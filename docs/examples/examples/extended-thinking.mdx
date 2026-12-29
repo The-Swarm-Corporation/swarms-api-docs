@@ -26,7 +26,8 @@ Reasoning models can spend extra tokens working through a problem before they wr
 | OpenAI reasoning models, such as `gpt-5.5` and `gpt-5.4-mini` | `reasoning_effort` | |
 | Gemini models, such as `gemini-3.5-flash` | `reasoning_effort` | |
 | Claude 4 models, such as `claude-sonnet-4-6` | `reasoning_enabled` with `thinking_tokens`, or `reasoning_effort` | While thinking, `temperature` is set to 1 and `top_p` is dropped, as Anthropic requires, and `max_tokens` is raised when it is too small for the thinking budget |
-| Claude 5 models (`claude-sonnet-5`, `claude-opus-5`, `claude-fable-5` and their versions) | None | All three fields are ignored, and the agent runs without extended thinking. The request still succeeds. |
+| Models called through OpenRouter, such as `openrouter/anthropic/claude-opus-5.6` | `reasoning_effort` | `ultra` is sent as `max`, and `none` is not sent |
+| Claude 5 models called directly (`claude-sonnet-5`, `claude-opus-5`, `claude-fable-5` and their versions) | None | All three fields are ignored, and the agent runs without extended thinking. The request still succeeds. |
 
 ### Step 1: Setup
 
