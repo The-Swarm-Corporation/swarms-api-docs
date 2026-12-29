@@ -89,7 +89,7 @@ When `content` is an array, each element is a content part:
 
 The `url` field accepts HTTPS URLs, base64-encoded data URIs (`data:image/png;base64,...`) and raw base64 PNG, JPEG, GIF or WEBP data. Any other value, such as an `http://` URL or base64 of another format, returns 422 `invalid_request_error` with the message `Images must be https:// URLs, data:image URIs or base64 PNG, JPEG, GIF or WEBP data.`
 
-Image parts from every message are attached to the run, including images in earlier turns, and each one is billed \$0.02 on every request. Resending a chat history that contains images bills those images again.
+The model sees every image next to the message it was sent with, including images in earlier user turns. Only the images in the last user message are billed the \$0.02 image fee, so resending a chat history doesn't pay the fee for its images again. If the last user message has no text, every image is attached to it and billed. Tokens the provider counts for earlier images are billed as input on every request.
 
 ### Validation Rules
 
@@ -1076,7 +1076,7 @@ For users already familiar with the native Swarms API, here is how the OpenAI re
 | `messages` (system, developer) | `AgentSpec.system_prompt` | All of them, joined in order. Defaults to "You are a helpful assistant." if absent |
 | `messages` (last user) | `AgentCompletion.task` | The actual prompt the agent runs on |
 | `messages` (prior turns) | `AgentCompletion.history` | Every user, assistant and tool message except the final user message. An assistant turn's `tool_calls` and a tool result are rendered as text |
-| `messages` (image_url parts) | `AgentCompletion.img` / `imgs` | Extracted from the content parts of every message: `img` for one image, `imgs` for several |
+| `messages` (image_url parts) | `AgentCompletion.img` / `imgs` / `history` | Images in the last user message become `img` for one image or `imgs` for several. Images in earlier turns stay in `history` |
 | `temperature` | `AgentSpec.temperature` | Defaults to 0.5 |
 | `max_tokens` / `max_completion_tokens` | `AgentSpec.max_tokens` | `max_completion_tokens` takes precedence; defaults to 8192 |
 | `top_p` | `AgentSpec.llm_args.top_p` | Passed through to the underlying LLM |
@@ -1161,7 +1161,7 @@ Usage is metered and billed identically to the native `/v1/agent/completions` en
 
 - **Tokens** are the input and output tokens the model provider reports, summed over every model call the agent makes (every loop, re-sent conversation history, and reasoning tokens)
 - **Price** is the requested model's own price per 1M input and output tokens plus a 15% service fee. Look it up with `GET /v1/models/pricing?model_name=<model>` or in the `pricing` object on `GET /v1/models`; see [Pricing](/docs/documentation/resources/pricing)
-- **Images** cost \$0.02 each, counted across every message in the request, earlier turns included, so resending a history with images bills them again
+- **Images** cost \$0.02 each, counted in the last user message only, so resending a history doesn't pay the fee for its images again
 - **Credits are deducted** automatically after each completion
 - The `usage` field in the response shows the provider-reported tokens that were billed. Image fees are not in `usage`
 - `/v1/chat/completions` is billable: it requires a purchased credit balance greater than \$1.00, or the request is rejected with 402 before the agent runs

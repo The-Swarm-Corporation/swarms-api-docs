@@ -637,7 +637,7 @@ Build a conversational chatbot by accumulating messages across turns.
 
 ## 4. Vision (Image Input)
 
-Send an image alongside your prompt using the multimodal content format. Each image costs \$0.02 per request, and images in earlier turns are attached and billed again whenever you resend the history.
+Send an image alongside your prompt using the multimodal content format. Each image in the last user message costs \$0.02. Images in earlier turns still reach the model when you resend the history, without paying the image fee again.
 
 <Tabs>
   <Tab title="Python">
