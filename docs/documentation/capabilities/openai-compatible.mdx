@@ -1104,7 +1104,7 @@ The `model` field accepts any model supported by the Swarms API. Common options:
 
 A free-tier key gets 403 for a premium-only model; see [Premium-Only Models](/docs/documentation/resources/pricing#premium-only-models).
 
-For the full list, call `GET /v1/models` (standard OpenAI list format — works with `client.models.list()` in the OpenAI SDK) or `GET /v1/models/available` (Swarms format with a `count` field, one object per model with its `model_name` and price) with your API key. Both return the same catalog, filtered by your subscription tier:
+For the full list, call `GET /v1/models` (standard OpenAI list format — works with `client.models.list()` in the OpenAI SDK) or `GET /v1/models/available` (Swarms format with a `count` field, one object per model with its `model_name` and price) with your API key. Both return the same catalog, filtered by your subscription tier and without models whose provider's shutdown date has arrived:
 
 ```python
 from openai import OpenAI

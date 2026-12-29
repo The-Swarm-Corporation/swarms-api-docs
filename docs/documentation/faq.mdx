@@ -80,7 +80,7 @@ The check also matches these ids behind another provider prefix or with a `:vari
 
 Free-tier alternatives the API suggests in place of these: `claude-sonnet-5`, `gpt-5.5`, `gemini-3.5-flash` (and `claude-haiku-4-5`, `gpt-5.4-mini`, `gemini-3.5-flash-lite` for the `luna` tier). Every other model id, including `gpt-4.1`, is available on the free tier.
 
-For the complete, up-to-date list of models your key can use, call `GET /v1/models` (or `GET /v1/models/available` for each model's name and price per 1M tokens). Both leave premium-only models out of a free-tier key's list.
+For the complete, up-to-date list of models your key can use, call `GET /v1/models` (or `GET /v1/models/available` for each model's name and price per 1M tokens). Both leave premium-only models out of a free-tier key's list, and leave a model out of every list once its provider's shutdown date arrives.
 </Accordion>
 
 <Accordion title="How much does it cost?">
