@@ -258,7 +258,7 @@ Errors raised by the authentication layer, before the request reaches this endpo
 | 400 | `invalid_request_error` | Malformed request, validation failure, missing required fields, a parameter the model rejects, or `"Model 'X' produced no output for this request. Nothing was charged."` |
 | 401 | `authentication_error` | Missing or invalid API key (Swarms shape, see above) |
 | 402 | `insufficient_credits` | Purchased credit balance at or below \$1.00 (Swarms shape, see above) |
-| 403 | `invalid_request_error` | A free-tier key asked for a premium-only model. `code` is `null` |
+| 403 | `permission_error` | A free-tier key asked for a premium-only model. `code` is `null` |
 | 404 | `invalid_request_error` | Unknown model. `code` is `"model_not_found"` |
 | 405 | `invalid_request_error` | The wrong HTTP method, e.g. `GET /v1/chat/completions`. The `Allow` header names the method the route takes. `code` is `null` |
 | 429 | `rate_limit_error` | Rate limit exceeded |
@@ -266,7 +266,7 @@ Errors raised by the authentication layer, before the request reaches this endpo
 | 502 | `server_error` | The model provider failed. Nothing was charged |
 | 503 | `authentication_error` | The credit balance couldn't be read. The detail is `Failed to retrieve credit balance. Try again shortly.`; retry after a few seconds (Swarms shape, see above) |
 
-When the provider itself rejects the request, doesn't serve the model, or rate limits it, the response is a 400, 404 or 429 with `type: "invalid_request_error"` and a message that names the provider's reason and ends "Nothing was charged."
+When the provider itself rejects a non-streaming request, doesn't serve the model, or rate limits it, the response is a 400, 404 or 429 with a message that ends "Nothing was charged." For a 400 or 404 the message includes the provider's reason. The `type` is `invalid_request_error` for a 400 or 404 and `rate_limit_error` for a 429.
 
 All request-body validation failures on this endpoint — including out-of-range Swarms extension fields passed via `extra_body` (e.g. `max_loops: 0`, which violates `1 <= max_loops <= 50`) — are caught by a dedicated handler and returned as `400 invalid_request_error` in the OpenAI error shape above, not the raw FastAPI/Pydantic `{"detail": [...]}` shape used elsewhere in the Swarms API.
 
