@@ -240,7 +240,7 @@ curl -H "x-api-key: $SWARMS_API_KEY" \
 | `success` | `boolean` | Whether the summary was retrieved successfully |
 | `unique_agents` | `integer` | Number of unique agent configurations you've used |
 | `total_completion_calls` | `integer` | Lifetime count of completion calls |
-| `successful_completions` | `integer` | Lifetime count of completions with status `success` |
+| `successful_completions` | `integer` | Lifetime count of completions not logged as failed, partial or cut off. An agent or swarm batch call counts once itself, even if all its items failed; an agent batch adds one more for each agent that succeeded. |
 | `completions_last_24h` | `integer` | Completion calls in the last 24 hours |
 | `completions_last_7d` | `integer` | Completion calls in the last 7 days |
 | `timestamp` | `string` | ISO timestamp when the summary was generated |
