@@ -8,7 +8,7 @@ description: 'Discover and explore all available AI models supported by the Swar
 Get a comprehensive list of all AI models available through the Swarms API. This endpoint provides information about supported models from various providers including OpenAI, Anthropic, Groq, and others.
 
 <Info>
-The `/v1/models/available` endpoint returns all models currently supported by the Swarms API, each with its price per 1M input and output tokens (15% service fee included).
+The `/v1/models/available` endpoint returns all models currently supported by the Swarms API, each with its price per 1M input and output tokens (15% service fee included). It leaves out models from some providers that the API doesn't serve.
 </Info>
 
 ## Quick Start
