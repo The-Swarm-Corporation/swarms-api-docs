@@ -1028,7 +1028,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 </Tab>
 </Tabs>
 
-**Note**: When `marketplace_prompt_id` is provided, the system automatically fetches the agent's name, description, and system prompt from the marketplace. You can find marketplace prompts using the [Query Prompts API](/docs/marketplace/prompts-api#query-prompts).
+**Note**: When `marketplace_prompt_id` is provided, the system automatically fetches the agent's name, description, and system prompt from the marketplace with the API key your request uses. The name and description only fill in fields you leave out, and the prompt is added after your `system_prompt` if you send one. An ID that matches no prompt returns `400`. You can find marketplace prompts using the [Query Prompts API](/docs/marketplace/prompts-api#query-prompts).
 
 ### Agent with Image Analysis
 
