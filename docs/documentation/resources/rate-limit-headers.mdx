@@ -28,7 +28,7 @@ Rate-limited responses include these headers:
 | `X-RateLimit-Remaining-Day` | integer | Requests remaining in the current day window |
 | `X-RateLimit-Reset` | unix timestamp | When the current minute window resets (seconds since epoch) |
 | `X-RateLimit-Tier` | string | Your current tier: `free` or `premium` |
-| `Retry-After` | integer | Seconds until the rate limit resets. **Only present on 429 responses.** |
+| `Retry-After` | integer | Seconds to wait before retrying. **Sent only on a 429**, where it is the time until the rate limit resets, **and on a 503** `service_unavailable` when your account couldn't be verified, where it is `5`. |
 
 ---
 
