@@ -38,6 +38,7 @@ The following controls are implemented in the API and verifiable directly from i
 
 - Requests must include your API key in the `x-api-key` header. As a convenience for OpenAI-SDK-compatible clients, `Authorization: Bearer <key>` is also accepted and treated the same as `x-api-key`.
 - Requests missing both fail with a 401 `authentication_error` before any application logic runs.
+- If the API can't look your key up, for example during a database outage, any endpoint that needs a key returns **503** with the text `Unable to verify your API key right now. Retry in a few seconds.` It says nothing about your key, so keep the key and retry. On billable and premium endpoints `error.type` is `service_unavailable`.
 
 ```bash
 curl https://api.swarms.world/v1/agent/completions \

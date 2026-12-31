@@ -571,6 +571,7 @@ The response is a single JSON-RPC message. Because the server is stateless, ther
 | Scenario | How it surfaces | What to do |
 |----------|-----------------|------------|
 | Missing or invalid API key | HTTP `401` on the MCP request itself | Set the header on the transport, not in tool arguments |
+| API key couldn't be looked up | HTTP `503` on the MCP request itself, `{"detail": "Unable to verify your API key right now. Retry in a few seconds."}` | Retry with the same key after a few seconds |
 | Unknown tool name | JSON-RPC error `Unknown tool: <name>` | Use a name from `tools/list` |
 | Rate limit exceeded | `isError: true` with the endpoint's `429` body | Back off; check `get_rate_limits` |
 | Invalid arguments | `isError: true` with the endpoint's `422` or `400` body | Compare against the tool's `inputSchema` from `tools/list` |
