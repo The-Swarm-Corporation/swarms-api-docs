@@ -105,6 +105,8 @@ Pay only for what you use. Each model's tokens are billed at that model's own pr
 token cost = (input tokens × model input price + output tokens × model output price) × 1.15
 ```
 
+Some models charge a higher rate for a call whose prompt passes a set size, such as 200,000 tokens. A call past it is billed at that rate. `GET /v1/models/pricing` shows the short-prompt price.
+
 The model price comes from:
 
 | Model | Price source |
