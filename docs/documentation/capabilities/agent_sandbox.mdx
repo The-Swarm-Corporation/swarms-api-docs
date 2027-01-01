@@ -1,0 +1,128 @@
+---
+title: "Agent Sandbox"
+description: "Agents with max_loops=\"auto\" run in their own isolated cloud computer, where they can use a shell and files"
+---
+
+An agent with `max_loops: "auto"` runs in its own cloud computer. There is nothing else to turn on. It can run shell commands, write and edit files, and test its own work. The files it leaves in its workspace are returned in the response.
+
+Each run gets a new sandbox, which is deleted when the run ends. Nothing carries over to the next run.
+
+<Note>
+This applies to `POST /v1/agent/completions` and `POST /v1/agent/batch/completions`. Auto agents inside swarms and workflows run without a sandbox.
+</Note>
+
+## Run an agent in a sandbox
+
+<CodeGroup>
+```python Python
+import os
+
+import requests
+
+response = requests.post(
+    "https://api.swarms.world/v1/agent/completions",
+    headers={"x-api-key": os.environ["SWARMS_API_KEY"]},
+    json={
+        "agent_config": {
+            "agent_name": "builder",
+            "model_name": "gpt-5.4-mini",
+            "max_loops": "auto",
+        },
+        "task": "Write parser.py with a parse_csv(text) function and test_parser.py with 2 tests. Run the tests and fix any failure.",
+    },
+    timeout=900,
+)
+response.raise_for_status()
+
+for file in response.json()["files"] or []:
+    print(file["path"], file["encoding"])
+    print(file["content"])
+```
+
+```bash cURL
+curl -X POST https://api.swarms.world/v1/agent/completions \
+  -H "x-api-key: $SWARMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  --max-time 900 \
+  -d '{
+    "agent_config": {
+      "agent_name": "builder",
+      "model_name": "gpt-5.4-mini",
+      "max_loops": "auto"
+    },
+    "task": "Write parser.py with a parse_csv(text) function and test_parser.py with 2 tests. Run the tests and fix any failure."
+  }'
+```
+</CodeGroup>
+
+The request stays open until the agent finishes, so set your client's timeout to 15 minutes.
+
+## Response
+
+The usual [agent completion response](/docs/documentation/capabilities/agent), plus:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `files` | `List[Dict]` | The files in the agent's workspace. Each has a `path`, its `content`, and an `encoding`: `utf-8` for text, `base64` for anything else |
+| `skipped_files` | `List[string]` | Paths left out of `files` because a limit was reached |
+| `timed_out` | `boolean` | `true` when the agent ran out of time. `outputs` and `files` then hold the work done so far |
+| `usage.search_cost` | `float` | The charge for the agent's web searches in USD, already included in `total_cost` |
+| `usage.sandbox_seconds` | `float` | How long the sandbox ran |
+| `usage.sandbox_cost` | `float` | The charge for that time in USD, already included in `total_cost` |
+
+All six are missing or `null` when the agent did not run in a sandbox.
+
+Hidden folders, `__pycache__`, `node_modules` and `venv` are not returned.
+
+## Streaming
+
+With `streaming_on: true` the agent's text arrives as it is written, in the same events as any [streamed agent](/docs/documentation/capabilities/agent#streaming). `files`, `skipped_files` and `timed_out` are in the `end` event. If your client disconnects, the sandbox is deleted and you pay for what the agent used.
+
+## MCP servers and images
+
+MCP servers work as they do for any agent. Their credentials never enter the sandbox: the API makes the calls for the agent.
+
+Every image in `img` and `imgs` is sent to the model, so pick a model that accepts images.
+
+## Tools
+
+The agent gets every tool of the autonomous loop:
+
+| Tools | What they do |
+|-------|--------------|
+| `bash` | Run shell commands |
+| `read`, `write`, `edit`, `patch`, `list`, `glob`, `grep` | Work with files |
+| `lsp` | Check Python files for errors, and find symbols and references |
+| `websearch`, `webfetch` | Search the web and read pages |
+| `todowrite`, `todoread` | Keep a task list |
+| `create_sub_agent`, `assign_task`, `check_sub_agent_status`, `cancel_sub_agent_tasks` | Create sub-agents, which can use the shell and files too, and give them work |
+| `question`, `skill` | Part of the loop, but nobody can answer a question during a run, and no skills are installed |
+
+Leave `selected_tools` out to get all of them. Python 3.13, `git`, `ripgrep`, `pytest` and `ruff` are installed, and the sandbox has internet access.
+
+## Limits
+
+| Limit | Value |
+|-------|-------|
+| Time | 10 minutes for the agent |
+| Model spend | \$20 per run, or your balance if it is lower. Calls already in progress can go slightly over |
+| Runs at once | 2 per account |
+| Files returned | 100 files, 10 MB in total |
+| Computer | 2 vCPU, 4 GB of memory |
+
+## When an agent runs without a sandbox
+
+The agent still runs, but without shell or file tools, and `files` is `null`, when:
+
+- it uses `handoffs`, `tools_list_dictionary`, `tools_enabled`, `marketplace_prompt_id`, `publish_to_marketplace`, `fallback_models`, `fallback_model_name`, `auto_generate_prompt`, `reasoning_enabled` or `thinking_tokens`;
+- your account already has 2 sandbox runs going, or no sandbox is available.
+
+## Pricing
+
+You pay for the tokens of the agent and its sub-agents at its model's price, \$0.02 per image and \$0.04 per web search, plus \$0.0032 per minute of sandbox time. See [Pricing](/docs/documentation/resources/pricing).
+
+An agent that runs without a sandbox pays no sandbox time.
+
+## Errors
+
+A `502` means the agent failed in its sandbox. The message says why and what was charged for the work it did. Other errors are the same as for any [agent completion](/docs/documentation/capabilities/agent).

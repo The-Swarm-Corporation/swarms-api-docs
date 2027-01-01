@@ -156,6 +156,8 @@ The run is logged with `cut_off: true` and the output streamed so far. Fetch it 
 | **Image** | \$0.02 per image, counted across `img` and `imgs` | Agent completions |
 | **Exa Search tool** | \$0.04 per request that enables `auto_search`, however many searches the agent runs | Agent completions |
 | **Web search** | \$0.04 per search the run makes; failed searches are free | Advanced Research |
+| **Sandbox web search** | \$0.04 per `websearch` call, included in `usage.total_cost` | Agent completions that run in a sandbox |
+| **Sandbox time** | \$0.0032 per minute; free if no model call succeeded | Agent completions with `max_loops: "auto"` that run in a sandbox |
 
 MCP servers and the `web_scraper` tool have no fee: only the tokens the agent uses are billed.
 
@@ -166,7 +168,7 @@ On OpenRouter free models the tokens and the agent cost are \$0, but the image a
 | Endpoint | What is billed |
 |----------|----------------|
 | Swarm Completions | \$0.01 per agent plus each agent's tokens at its own model. Night-time discount applies to the token cost for paid plans. |
-| Agent Completions, Chat Completions | Tokens at the agent's model, plus image and search fees. No per-agent fee. |
+| Agent Completions, Chat Completions | Tokens at the agent's model, plus image, search and sandbox fees. No per-agent fee. |
 | Graph Workflow | \$0.01 per agent (agents on free models excepted) plus each agent's tokens at its own model. No night-time discount. |
 | Batched Grid Workflow | \$0.01 per agent (agents on free models excepted) plus each agent's tokens at its own model. No night-time discount. |
 | Reasoning Agents | Tokens at the request's `model_name`; `self-consistency` input is billed once per sample. No per-agent fee, no night-time discount. |
@@ -272,6 +274,7 @@ curl -H "x-api-key: $SWARMS_API_KEY" \
     "swarm_completions_agent_cost": 0.01,
     "agent_completions_img_cost": 0.02,
     "search_cost": 0.04,
+    "sandbox_cost_per_minute": 0.0032,
     "night_time_discount": 0.5
   },
   "timestamp": "2026-11-03T16:16:28.402797+00:00"

@@ -193,6 +193,8 @@ Any other name outside the 7 tools above also returns 422, naming the unknown to
 ```
 selected_tools has unknown tools: create_plna. Use 'all' or any of: create_plan, think, subtask_done, complete_task, respond_to_user, create_sub_agent, assign_task
 ```
+
+An agent that runs in its own cloud computer gets shell and file tools when you omit `selected_tools`: see [Agent Sandbox](/docs/documentation/capabilities/agent_sandbox).
 </Warning>
 
 `create_sub_agent` and `assign_task` power dynamic sub-agent delegation — see [Sub-Agent Delegation](/docs/documentation/capabilities/sub_agents) for a full walkthrough, including how sub-agents inherit the coordinator's model and tools.
