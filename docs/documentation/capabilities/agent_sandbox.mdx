@@ -66,10 +66,11 @@ The usual [agent completion response](/docs/documentation/capabilities/agent), p
 | `files` | `List[Dict]` | The files in the agent's workspace. Each has a `path`, its `content`, and an `encoding`: `utf-8` for text, `base64` for anything else |
 | `skipped_files` | `List[string]` | Paths left out of `files` because a limit was reached |
 | `timed_out` | `boolean` | `true` when the agent ran out of time. `outputs` and `files` then hold the work done so far |
+| `usage.search_cost` | `float` | The charge for the agent's web searches in USD, already included in `total_cost` |
 | `usage.sandbox_seconds` | `float` | How long the sandbox ran |
 | `usage.sandbox_cost` | `float` | The charge for that time in USD, already included in `total_cost` |
 
-All five are missing or `null` when the agent did not run in a sandbox.
+All six are missing or `null` when the agent did not run in a sandbox.
 
 Hidden folders, `__pycache__`, `node_modules` and `venv` are not returned.
 
@@ -85,7 +86,19 @@ Every image in `img` and `imgs` is sent to the model, so pick a model that accep
 
 ## Tools
 
-The agent gets every [autonomous looper tool](/docs/documentation/capabilities/tools#autonomous-looper-tools-selected_tools), plus `run_bash`, `create_file`, `update_file`, `read_file`, `list_directory` and `delete_file`. To run with only some of the looper tools, list them in `selected_tools`; the shell and file tools cannot be named there and are left out. Python 3.13, `git`, `ripgrep` and `pytest` are installed, and the sandbox has internet access.
+The agent gets every tool of the autonomous loop:
+
+| Tools | What they do |
+|-------|--------------|
+| `bash` | Run shell commands |
+| `read`, `write`, `edit`, `patch`, `list`, `glob`, `grep` | Work with files |
+| `lsp` | Check Python files for errors, and find symbols and references |
+| `websearch`, `webfetch` | Search the web and read pages |
+| `todowrite`, `todoread` | Keep a task list |
+| `create_sub_agent`, `assign_task`, `check_sub_agent_status`, `cancel_sub_agent_tasks` | Create sub-agents, which can use the shell and files too, and give them work |
+| `question`, `skill` | Part of the loop, but nobody can answer a question during a run, and no skills are installed |
+
+Leave `selected_tools` out to get all of them. Python 3.13, `git`, `ripgrep`, `pytest` and `ruff` are installed, and the sandbox has internet access.
 
 ## Limits
 
@@ -99,14 +112,14 @@ The agent gets every [autonomous looper tool](/docs/documentation/capabilities/t
 
 ## When an agent runs without a sandbox
 
-The agent still runs, with the looper tools but no shell or file tools, and `files` is `null`, when:
+The agent still runs, but without shell or file tools, and `files` is `null`, when:
 
 - it uses `handoffs`, `tools_list_dictionary`, `tools_enabled`, `marketplace_prompt_id`, `publish_to_marketplace`, `fallback_models`, `fallback_model_name`, `auto_generate_prompt`, `reasoning_enabled` or `thinking_tokens`;
 - your account already has 2 sandbox runs going, or no sandbox is available.
 
 ## Pricing
 
-You pay for the agent's tokens at its model's price and \$0.02 per image, plus \$0.0032 per minute of sandbox time. See [Pricing](/docs/documentation/resources/pricing).
+You pay for the tokens of the agent and its sub-agents at its model's price, \$0.02 per image and \$0.04 per web search, plus \$0.0032 per minute of sandbox time. See [Pricing](/docs/documentation/resources/pricing).
 
 An agent that runs without a sandbox pays no sandbox time.
 

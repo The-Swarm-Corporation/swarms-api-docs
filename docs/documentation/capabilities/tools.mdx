@@ -182,10 +182,10 @@ The full set of 7 tools the autonomous loop can use:
 | `assign_task` | Assign a task to one or more previously created sub-agents; they run asynchronously. |
 
 <Warning>
-The shell and file tools `run_bash`, `create_file`, `update_file`, `read_file`, `list_directory` and `delete_file` cannot be named in `selected_tools`. An agent that runs in a sandbox gets them when you omit `selected_tools`: see [Agent Sandbox](/docs/documentation/capabilities/agent_sandbox). Naming any of them returns 422:
+The shell and file tools `run_bash`, `create_file`, `update_file`, `read_file`, `list_directory` and `delete_file` are **not** permitted. A request whose `selected_tools` includes any of them returns 422:
 
 ```
-selected_tools cannot include read_file, run_bash: shell and file tools cannot be selected by name
+selected_tools cannot include read_file, run_bash: shell and file tools are not permitted on this API
 ```
 
 Any other name outside the 7 tools above also returns 422, naming the unknown tools and listing the allowed ones:
@@ -193,6 +193,8 @@ Any other name outside the 7 tools above also returns 422, naming the unknown to
 ```
 selected_tools has unknown tools: create_plna. Use 'all' or any of: create_plan, think, subtask_done, complete_task, respond_to_user, create_sub_agent, assign_task
 ```
+
+An agent that runs in its own cloud computer gets shell and file tools when you omit `selected_tools`: see [Agent Sandbox](/docs/documentation/capabilities/agent_sandbox).
 </Warning>
 
 `create_sub_agent` and `assign_task` power dynamic sub-agent delegation — see [Sub-Agent Delegation](/docs/documentation/capabilities/sub_agents) for a full walkthrough, including how sub-agents inherit the coordinator's model and tools.
