@@ -830,8 +830,8 @@ print(response.json())
 
 ### Important Notes
 
-- When `marketplace_prompt_id` is provided, it takes precedence over the `system_prompt` field
-- The prompt is automatically retrieved from the marketplace and applied to the agent
+- When you send both `marketplace_prompt_id` and `system_prompt`, the marketplace prompt is added after your `system_prompt`
+- The prompt is automatically retrieved from the marketplace, with the API key your request uses, and applied to the agent
 - You don't need to manually fetch or pass the prompt content
 - Both free and paid marketplace prompts can be used with agents
 - For more details on agent configuration, see the [Agent Completions Reference](/docs/documentation/capabilities/agent)
