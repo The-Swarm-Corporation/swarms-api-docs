@@ -17,7 +17,7 @@ AutoGen models multi-agent collaboration as a **conversation** — agents exchan
 | `llm_config = {"model": "gpt-4.1", "api_key": ...}` | `"model_name": "gpt-4.1"` on agent spec |
 | `max_consecutive_auto_reply` | `max_loops` on agent spec |
 | `is_termination_msg` | Handled by workflow `max_loops` |
-| `code_execution_config` | Not directly supported — the API does not offer a sandboxed code-execution tool; use `tools_list_dictionary` to call your own code-execution function |
+| `code_execution_config` | `sandbox: true` with `max_loops: "auto"` runs the agent in a cloud sandbox with a shell and files: see [Agent Sandbox](/docs/documentation/capabilities/agent_sandbox). To run code on your own machine, use `tools_list_dictionary` to call your own code-execution function |
 
 ---
 
@@ -254,7 +254,7 @@ user_proxy.initiate_chat(
 
 ### Swarms API
 
-The Swarms API does not provide a sandboxed code-execution tool (`/v1/tools/available` only exposes `auto_search` and `web_scraper`), so there is no direct equivalent of AutoGen's Docker/subprocess code execution. The agent below writes the code; you run it yourself (or call your own execution function via `tools_list_dictionary`).
+On a premium plan, an agent can write and run code in a cloud sandbox: see [Agent Sandbox](/docs/documentation/capabilities/agent_sandbox). The agent below only writes the code; you run it yourself (or call your own execution function via `tools_list_dictionary`).
 
 ```python
 import os
@@ -464,7 +464,7 @@ agent = autogen.UserProxyAgent(
 |---|---|---|
 | Conversation history | Managed in-memory per session | Stateless; each request is independent |
 | Human input | `human_input_mode="ALWAYS"` | Not supported in API mode |
-| Code execution | Docker or local subprocess | Not built in — no sandboxed execution tool is provided |
+| Code execution | Docker or local subprocess | Cloud sandbox with `sandbox: true` ([Agent Sandbox](/docs/documentation/capabilities/agent_sandbox)) |
 | Function calling | `register_function()` | `tools_list_dictionary` (OpenAI-style function schemas) on the agent |
 | Nested chats | `register_nested_chats()` | Use `HierarchicalSwarm` or `GraphWorkflow` |
 | Cost / token tracking | Via OpenAI usage logs | `usage.billing_info.total_cost` (swarm) / `usage.total_cost` (agent) in every response |
