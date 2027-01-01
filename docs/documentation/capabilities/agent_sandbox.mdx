@@ -73,6 +73,16 @@ All five are missing or `null` when the agent did not run in a sandbox.
 
 Hidden folders, `__pycache__`, `node_modules` and `venv` are not returned.
 
+## Streaming
+
+With `streaming_on: true` the agent's text arrives as it is written, in the same events as any [streamed agent](/docs/documentation/capabilities/agent#streaming). `files`, `skipped_files` and `timed_out` are in the `end` event. If your client disconnects, the sandbox is deleted and you pay for what the agent used.
+
+## MCP servers and images
+
+MCP servers work as they do for any agent. Their credentials never enter the sandbox: the API makes the calls for the agent.
+
+Every image in `img` and `imgs` is sent to the model, so pick a model that accepts images.
+
 ## Tools
 
 The agent gets every [autonomous looper tool](/docs/documentation/capabilities/tools#autonomous-looper-tools-selected_tools), plus `run_bash`, `create_file`, `update_file`, `read_file`, `list_directory` and `delete_file`. To run with only some of the looper tools, list them in `selected_tools`; the shell and file tools cannot be named there and are left out. Python 3.13, `git`, `ripgrep` and `pytest` are installed, and the sandbox has internet access.
@@ -91,12 +101,12 @@ The agent gets every [autonomous looper tool](/docs/documentation/capabilities/t
 
 The agent still runs, with the looper tools but no shell or file tools, and `files` is `null`, when:
 
-- it uses `streaming_on`, `handoffs`, an MCP server, `tools_list_dictionary`, `tools_enabled`, `img`, `imgs`, `marketplace_prompt_id`, `publish_to_marketplace`, `fallback_models`, `fallback_model_name`, `auto_generate_prompt`, `reasoning_enabled` or `thinking_tokens`;
+- it uses `handoffs`, `tools_list_dictionary`, `tools_enabled`, `marketplace_prompt_id`, `publish_to_marketplace`, `fallback_models`, `fallback_model_name`, `auto_generate_prompt`, `reasoning_enabled` or `thinking_tokens`;
 - your account already has 2 sandbox runs going, or no sandbox is available.
 
 ## Pricing
 
-You pay for the agent's tokens at its model's price, plus \$0.0032 per minute of sandbox time. See [Pricing](/docs/documentation/resources/pricing).
+You pay for the agent's tokens at its model's price and \$0.02 per image, plus \$0.0032 per minute of sandbox time. See [Pricing](/docs/documentation/resources/pricing).
 
 An agent that runs without a sandbox pays no sandbox time.
 
