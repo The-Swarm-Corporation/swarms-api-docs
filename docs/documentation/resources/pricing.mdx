@@ -156,7 +156,7 @@ The run is logged with `cut_off: true` and the output streamed so far. Fetch it 
 | **Image** | \$0.02 per image, counted across `img` and `imgs` | Agent completions |
 | **Exa Search tool** | \$0.04 per request that enables `auto_search`, however many searches the agent runs | Agent completions |
 | **Web search** | \$0.04 per search the run makes; failed searches are free | Advanced Research |
-| **Sandbox time** | \$0.0032 per minute; free if no model call succeeded | Agent completions with `sandbox: true` |
+| **Sandbox time** | \$0.0032 per minute; free if no model call succeeded | Agent completions with `max_loops: "auto"` that run in a sandbox |
 
 MCP servers and the `web_scraper` tool have no fee: only the tokens the agent uses are billed.
 

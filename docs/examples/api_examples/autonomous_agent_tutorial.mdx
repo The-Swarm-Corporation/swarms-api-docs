@@ -87,7 +87,7 @@ payload = {
 
 Available tools: `create_plan`, `think`, `subtask_done`, `complete_task`, `respond_to_user`, `create_sub_agent`, `assign_task`. `selected_tools` also accepts a single tool name, and an unknown name returns 422.
 
-<Note>The shell and file tools (`run_bash`, `create_file`, `update_file`, `read_file`, `list_directory`, `delete_file`) are not available via the API for security reasons. Listing any of them in `selected_tools` returns 422.</Note>
+<Note>The shell and file tools (`run_bash`, `create_file`, `update_file`, `read_file`, `list_directory`, `delete_file`) are available when the agent runs in its own cloud computer: see [Agent Sandbox](/docs/documentation/capabilities/agent_sandbox). Omit `selected_tools` to get them; naming any of them returns 422.</Note>
 
 ## Complete Example: Autonomous Medical Diagnosis Agent
 

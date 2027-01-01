@@ -1,14 +1,14 @@
 ---
 title: "Agent Sandbox"
-description: "Run an autonomous agent in its own isolated cloud computer, where it can use a shell and files"
+description: "Agents with max_loops=\"auto\" run in their own isolated cloud computer, where they can use a shell and files"
 ---
 
-Set `sandbox` to `true` on an agent with `max_loops: "auto"` and the whole agent runs in its own cloud computer. It can run shell commands, write and edit files, and test its own work. The files it leaves in its workspace are returned in the response.
+An agent with `max_loops: "auto"` runs in its own cloud computer. There is nothing else to turn on. It can run shell commands, write and edit files, and test its own work. The files it leaves in its workspace are returned in the response.
 
 Each run gets a new sandbox, which is deleted when the run ends. Nothing carries over to the next run.
 
 <Note>
-Sandboxes need a premium plan and work only on `POST /v1/agent/completions`.
+This applies to `POST /v1/agent/completions` and `POST /v1/agent/batch/completions`. Auto agents inside swarms and workflows run without a sandbox.
 </Note>
 
 ## Run an agent in a sandbox
@@ -27,7 +27,6 @@ response = requests.post(
             "agent_name": "builder",
             "model_name": "gpt-5.4-mini",
             "max_loops": "auto",
-            "sandbox": True,
         },
         "task": "Write parser.py with a parse_csv(text) function and test_parser.py with 2 tests. Run the tests and fix any failure.",
     },
@@ -35,7 +34,7 @@ response = requests.post(
 )
 response.raise_for_status()
 
-for file in response.json()["files"]:
+for file in response.json()["files"] or []:
     print(file["path"], file["encoding"])
     print(file["content"])
 ```
@@ -49,8 +48,7 @@ curl -X POST https://api.swarms.world/v1/agent/completions \
     "agent_config": {
       "agent_name": "builder",
       "model_name": "gpt-5.4-mini",
-      "max_loops": "auto",
-      "sandbox": true
+      "max_loops": "auto"
     },
     "task": "Write parser.py with a parse_csv(text) function and test_parser.py with 2 tests. Run the tests and fix any failure."
   }'
@@ -71,34 +69,37 @@ The usual [agent completion response](/docs/documentation/capabilities/agent), p
 | `usage.sandbox_seconds` | `float` | How long the sandbox ran |
 | `usage.sandbox_cost` | `float` | The charge for that time in USD, already included in `total_cost` |
 
+All five are missing or `null` when the agent did not run in a sandbox.
+
 Hidden folders, `__pycache__`, `node_modules` and `venv` are not returned.
 
 ## Tools
 
-The agent gets every [autonomous looper tool](/docs/documentation/capabilities/tools#autonomous-looper-tools-selected_tools), plus `run_bash`, `create_file`, `update_file`, `read_file`, `list_directory` and `delete_file`. Use `selected_tools` to allow only some of them. Python 3.13, `git`, `ripgrep` and `pytest` are installed, and the sandbox has internet access.
+The agent gets every [autonomous looper tool](/docs/documentation/capabilities/tools#autonomous-looper-tools-selected_tools), plus `run_bash`, `create_file`, `update_file`, `read_file`, `list_directory` and `delete_file`. To run with only some of the looper tools, list them in `selected_tools`; the shell and file tools cannot be named there and are left out. Python 3.13, `git`, `ripgrep` and `pytest` are installed, and the sandbox has internet access.
 
 ## Limits
 
 | Limit | Value |
 |-------|-------|
 | Time | 10 minutes for the agent |
-| Model spend | \$2 per run, or your balance if it is lower. Calls already in progress can go slightly over |
+| Model spend | \$20 per run, or your balance if it is lower. Calls already in progress can go slightly over |
 | Runs at once | 2 per account |
 | Files returned | 100 files, 10 MB in total |
 | Computer | 2 vCPU, 4 GB of memory |
 
-These settings return 422 together with `sandbox`: `handoffs`, `mcp_url`, `mcp_urls`, `mcp_config`, `mcp_configs`, `tools_list_dictionary`, `tools_enabled`, `marketplace_prompt_id`, `fallback_models`, `fallback_model_name`, `auto_generate_prompt`, `publish_to_marketplace`, `streaming_on`, `reasoning_enabled`, `thinking_tokens`, `img` and `imgs`.
+## When an agent runs without a sandbox
+
+The agent still runs, with the looper tools but no shell or file tools, and `files` is `null`, when:
+
+- it uses `streaming_on`, `handoffs`, an MCP server, `tools_list_dictionary`, `tools_enabled`, `img`, `imgs`, `marketplace_prompt_id`, `publish_to_marketplace`, `fallback_models`, `fallback_model_name`, `auto_generate_prompt`, `reasoning_enabled` or `thinking_tokens`;
+- your account already has 2 sandbox runs going, or no sandbox is available.
 
 ## Pricing
 
 You pay for the agent's tokens at its model's price, plus \$0.0032 per minute of sandbox time. See [Pricing](/docs/documentation/resources/pricing).
 
+An agent that runs without a sandbox pays no sandbox time.
+
 ## Errors
 
-| Status | Meaning | Charged |
-|--------|---------|---------|
-| 403 | Your account has no premium plan | No |
-| 422 | `max_loops` is not `"auto"`, a setting above is not supported, or the endpoint has no sandboxes | No |
-| 429 | 2 sandbox runs are already going. Retry when one finishes | No |
-| 502 | The agent failed in its sandbox. The message says why and what was charged | For what it used |
-| 503 | Sandboxes are unavailable. Retry shortly | No |
+A `502` means the agent failed in its sandbox. The message says why and what was charged for the work it did. Other errors are the same as for any [agent completion](/docs/documentation/capabilities/agent).
