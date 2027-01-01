@@ -16,7 +16,7 @@ The Swarms API MCP Server is a **hosted remote server** that exposes the entire 
 | **Protocol version** | `2025-06-18` |
 | **Session handling** | Stateless: no `Mcp-Session-Id` to track |
 | **Authentication** | Your API key in the `x-api-key` header (or `Authorization: Bearer <key>`) on every request |
-| **Tools exposed** | 28, one per `/v1` route |
+| **Tools exposed** | 31, one per `/v1` route |
 | **Upstream base URL** | `https://api.swarms.world` |
 | **Installation** | None |
 
@@ -92,7 +92,7 @@ Any client that supports remote MCP servers over Streamable HTTP works with the 
 
 ## Available Tools
 
-Each tool is named after its endpoint's route name and runs that endpoint. `tools/list` returns 28 tools, one for every `/v1` route except the two deprecated paths (`/v1/swarm/logs` and `/v1/metrics/summary`). `GET` tools are marked read-only (`readOnlyHint: true`), and each tool's `title` is the endpoint's summary from the [API Reference](https://docs.swarms.ai/api-reference).
+Each tool is named after its endpoint's route name and runs that endpoint. `tools/list` returns 31 tools, one for every `/v1` route except the two deprecated paths (`/v1/swarm/logs` and `/v1/metrics/summary`). `GET` tools are marked read-only (`readOnlyHint: true`), and each tool's `title` is the endpoint's summary from the [API Reference](https://docs.swarms.ai/api-reference).
 
 ### Agents
 
@@ -119,6 +119,8 @@ Each tool is named after its endpoint's route name and runs that endpoint. `tool
 | `run_auto_agent_builder` | `POST /v1/auto-agent-builder/completions` | Generate agent configurations from a task |
 | `run_reasoning_agent_completions` | `POST /v1/reasoning-agent/completions` | Run a reasoning agent (premium) |
 | `get_reasoning_agent_types` | `GET /v1/reasoning-agent/types` | List reasoning agent types |
+| `submit_advanced_research` | `POST /v1/advanced-research/completions` | Start a background research job (premium) |
+| `get_advanced_research_job` | `GET /v1/advanced-research/completions/{job_id}` | A research job's status, and its report once it ends |
 
 ### Decision Models
 
@@ -154,6 +156,7 @@ Each tool is named after its endpoint's route name and runs that endpoint. `tool
 | `usage_costs` | `GET /v1/usage/costs` | Flat fees, fallback rates and the night-time discount |
 | `get_metrics_summary` | `GET /v1/account/metrics/summary` | Usage metrics summary |
 | `get_logs` | `GET /v1/account/logs` | Request logs (`limit` and `offset` arguments) |
+| `list_jobs` | `GET /v1/jobs` | Recent jobs with their ids and statuses (`limit`, `offset` and `type` arguments) |
 | `get_job` | `GET /v1/job/{job_id}` | A stored completion by `job_id` |
 | `premium_endpoints` | `GET /v1/account/premium-endpoints` | Endpoints that need a premium plan |
 
