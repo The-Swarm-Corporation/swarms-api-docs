@@ -1,0 +1,150 @@
+---
+title: 'List Your Jobs'
+description: 'List your account''s recent jobs with their ids, types and statuses, including research jobs that are still running'
+---
+
+`GET /v1/jobs` lists the jobs your account ran recently, newest first. Use it to find a `job_id` you lost, or to see which research jobs are still running. Each entry is a short summary without the output. Fetch the stored result with [`GET /v1/job/{job_id}`](/docs/documentation/capabilities/job_lookup).
+
+## Endpoint Information
+
+- **URL**: `/v1/jobs`
+- **Method**: `GET`
+- **Authentication**: Required (`x-api-key` header)
+- **Rate Limiting**: Refused when your account is over its rate limit. Listing doesn't count toward the limit.
+- **Cost**: Free. Listing is not billed.
+
+## Query Parameters
+
+| Parameter | Type | Default | Description |
+| --------- | ---- | ------- | ----------- |
+| `limit` | integer | `20` | How many jobs to return, 1 to 100. |
+| `offset` | integer | `0` | How many of the newest jobs to skip first, 0 to 100,000. |
+| `type` | string | every type | Only jobs of this type. Any value outside the table below returns `422`. |
+
+| `type` | Jobs from |
+| ------ | --------- |
+| `agent` | `/v1/agent/completions`, and each successful item of an agent batch |
+| `agent-batch` | `/v1/agent/batch/completions` |
+| `swarm` | `/v1/swarm/completions` |
+| `graph-workflow` | `/v1/graph-workflow/completions` |
+| `batched-grid-workflow` | `/v1/batched-grid-workflow/completions` |
+| `auto-agent-builder` | `/v1/auto-agent-builder/completions` |
+| `reasoning-agent` | `/v1/reasoning-agent/completions` |
+| `decision-model` | `/v1/decision/completions` and `/v1/systemone` |
+| `advanced-research` | `/v1/advanced-research/completions` |
+| `chatcmpl`, `resp`, `msg` | Streamed calls to `/v1/chat/completions`, `/v1/responses` and `/v1/messages` |
+
+Calls to those last three endpoints without `stream: true`, and `/v1/swarm/batch/completions`, store no id this endpoint can list, so they don't appear.
+
+## Response Format
+
+| Field | Description |
+| ----- | ----------- |
+| `jobs` | The jobs, newest first. |
+| `has_more` | `true` when a higher `offset` returns older jobs. It is also `false` once you reach your plan's limit. |
+
+Each job has:
+
+| Field | Description |
+| ----- | ----------- |
+| `job_id` | The job's id, or an agent batch's `batch_id`. |
+| `type` | What ran, from the table above. |
+| `status` | `queued`, `running`, `success` or `failed` for a background research job. For other runs, the status stored with the result, such as `success`, `partial` (some runs of a batched grid failed) or `failed` (a streamed research run). A result stored without a status shows `partial` when its stream was cut off and `success` otherwise. An agent batch is `success` once it has run, even if some of its items failed. |
+| `created_at` | When a background research job was submitted. For other runs, when the result was stored, just after the run ended. |
+| `finished_at` | When the job ended. Absent while a research job is queued or running, and when its server stopped before it finished. |
+| `task` | The first 200 characters of a research query, or of the first entry in a swarm's `tasks`. Other runs don't store their task, so they have no preview. |
+| `name` | The agent's, swarm's or workflow's name, when it was stored. |
+| `usage` | Token counts and the cost charged, when they were stored. |
+
+### Example Response
+
+`GET /v1/jobs?limit=2`
+
+```json
+{
+  "jobs": [
+    {
+      "job_id": "advanced-research-0b9c8d7e6f6f1c0d9e2b7a4c3f8e5d1a",
+      "type": "advanced-research",
+      "status": "running",
+      "task": "Compare the battery life of the three most popular e-readers",
+      "created_at": "2027-01-01T20:14:07.512340Z"
+    },
+    {
+      "job_id": "agent-5c9d985f92586b64b9499b2554718e3e",
+      "type": "agent",
+      "status": "success",
+      "name": "Listing Tag Generator",
+      "created_at": "2027-01-01T20:02:51.118204Z",
+      "finished_at": "2027-01-01T20:02:51.118204Z",
+      "usage": {
+        "input_tokens": 402,
+        "output_tokens": 49,
+        "total_tokens": 451,
+        "total_cost": 0.0006
+      }
+    }
+  ],
+  "has_more": true
+}
+```
+
+## How Far Back It Goes
+
+| Plan | Range |
+| ---- | ----- |
+| Free | The 50 newest log rows from the last 7 days |
+| Pro | The 5,000 newest log rows from the last 30 days |
+| Premium and Ultra | Everything from the last 30 days |
+
+The limit counts stored log rows, including calls that aren't listed, and one research job can use up to four of them. So you may see fewer than 50 or 5,000 jobs. A `type` filter doesn't reach past the limit.
+
+The list covers every API key on your account, including revoked ones. Any active key on the account can see it.
+
+<Note>
+An agent batch appears once as `agent-batch`, and each of its successful items also appears as its own `agent` job. A batch of 10 can add 11 entries.
+</Note>
+
+## Find a Lost Research Job
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    import os
+
+    import requests
+
+    BASE_URL = "https://api.swarms.world"
+    HEADERS = {"x-api-key": os.getenv("SWARMS_API_KEY")}
+
+    response = requests.get(
+        f"{BASE_URL}/v1/jobs",
+        headers=HEADERS,
+        params={"type": "advanced-research", "limit": 10},
+        timeout=30,
+    )
+    response.raise_for_status()
+
+    for job in response.json()["jobs"]:
+        print(job["created_at"], job["status"], job["job_id"], job.get("task"))
+    ```
+  </Tab>
+  <Tab title="cURL">
+    ```bash
+    curl "https://api.swarms.world/v1/jobs?type=advanced-research&limit=10" \
+      -H "x-api-key: ${SWARMS_API_KEY}"
+    ```
+  </Tab>
+</Tabs>
+
+Then read the job with [`GET /v1/advanced-research/completions/{job_id}`](/docs/documentation/capabilities/advanced-research), which also works while it runs.
+
+## Status Codes
+
+| Status | Meaning |
+| ------ | ------- |
+| `200`  | The page of jobs. `jobs` is empty when nothing matches. |
+| `401`  | Missing or invalid API key. |
+| `422`  | `limit`, `offset` or `type` is outside the values above. |
+| `429`  | Rate limit exceeded. |
+| `503`  | The lookup failed. Retry in a few seconds. |
