@@ -13,7 +13,7 @@ The counts are of **logged completions**, not HTTP requests:
 
 - Each completion request that finishes logs one row and counts once (agent, swarm, chat, reasoning-agent, graph-workflow, batched-grid-workflow and auto-agent-builder completions alike).
 - GET requests (including this one) and requests that fail don't count.
-- An agent batch (`/v1/agent/batch/completions`) of N items counts **N + 1**: one row per item that completes, plus one for the batch itself. A full 50-item batch counts 51. A swarm batch (`/v1/swarm/batch/completions`) counts once, however many swarms it holds.
+- An agent batch (`/v1/agent/batch/completions`) or a swarm batch (`/v1/swarm/batch/completions`) counts once, however many items it holds.
 - The windows cover every API key on your account together, revoked keys included, so creating a new key doesn't reset them.
 - A request without an API key gets **401** `{"error": {"type": "authentication_error", "message": "Missing API key", ...}}` before any limit is checked. An unknown, revoked or malformed key is also **401**.
 

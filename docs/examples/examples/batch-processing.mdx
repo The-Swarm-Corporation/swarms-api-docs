@@ -282,7 +282,7 @@ Batch processing is ideal for:
 
 ## Expected Output
 
-The endpoint returns an envelope, not a bare array — `batch_id`, `total_requests`, `execution_time`, `timestamp`, and a `results` array with one entry per item **in request order**:
+The endpoint returns an envelope, not a bare array — `batch_id`, `total_requests`, `execution_time`, `timestamp`, `usage` summed over the successful items, and a `results` array with one entry per item **in request order**. A successful item's `job_id` is the `batch_id` plus its position, counted from 0:
 
 ```json
 {
@@ -290,9 +290,10 @@ The endpoint returns an envelope, not a bare array — `batch_id`, `total_reques
     "total_requests": 2,
     "execution_time": 4.82,
     "timestamp": "2026-09-14T10:30:45.123456Z",
+    "usage": {"input_tokens": 210, "output_tokens": 180, "total_tokens": 390, "total_cost": 0.002139},
     "results": [
         {
-            "job_id": "agent-e5f6g7h8",
+            "job_id": "agent-batch-a1b2c3d4-0",
             "success": true,
             "name": "Bloodwork Diagnosis Expert",
             "description": "Expert in blood work interpretation.",
@@ -321,7 +322,7 @@ for item in result["results"]:
         print(item.get("name"), "FAILED:", item.get("detail"))
 ```
 
-The envelope is stored, so you can fetch it again later by passing its `batch_id` to `GET /v1/job/{job_id}`. You get the same `batch_id`, `total_requests`, `execution_time`, `timestamp` and `results` back. A `batch_id` that did not run under an API key on your account returns `404`:
+The envelope is stored, so you can fetch it again later by passing its `batch_id` to `GET /v1/job/{job_id}`. You get the same `batch_id`, `total_requests`, `execution_time`, `timestamp`, `usage` and `results` back. A `batch_id` that did not run under an API key on your account returns `404`:
 
 ```python
 stored = requests.get(
