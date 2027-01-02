@@ -59,7 +59,7 @@ The batch variant, [`/v1/swarm/batch/completions`](/docs/examples/examples/batch
 <Warning>
 `agents` accepts up to **2000** entries and `max_loops` is capped at **50**. Exceeding either returns a `422` validation error before any work is billed.
 
-One request can start at most **10,000** agent runs in total: each agent's `max_loops`, added up, times the swarm's `max_loops` and the number of `tasks`. An agent with `max_loops: "auto"` counts as one, and `AgentRearrange` counts every name in `rearrange_flow`. `HeavySwarm` counts the agents it builds times `heavy_swarm_max_loops` and `tasks`. A larger request returns a `422` that gives its total.
+One request can start at most **10,000** agent runs in total: each agent's `max_loops`, added up, times the swarm's `max_loops` and the number of `tasks`. An agent with `max_loops: "auto"` counts as one, and `AgentRearrange` counts every name in `rearrange_flow`. `HeavySwarm` builds its own agents, which aren't counted. A larger request returns a `422`.
 </Warning>
 
 ### Architecture-Specific Parameters
