@@ -20,11 +20,11 @@ The same endpoint also takes the `batch_id` that [`/v1/agent/batch/completions`]
 
 | Parameter | Type   | Description |
 | --------- | ------ | ----------- |
-| `job_id`  | string | The `job_id` a completion response returned (e.g. `agent-6f1c0d9e2b7a4c3f8e5d1a0b9c8d7e6f`), or the `batch_id` an agent batch response returned (e.g. `agent-batch-6f1c0d9e2b7a4c3f8e5d1a0b9c8d7e6f`). 1 to 128 characters of letters, digits, `-` and `_`. |
+| `job_id`  | string | The `job_id` a completion response returned (e.g. `agent-6f1c0d9e2b7a4c3f8e5d1a0b9c8d7e6f`), or the `batch_id` an agent batch response returned (e.g. `agent-batch-6f1c0d9e2b7a4c3f8e5d1a0b9c8d7e6f`). An agent batch item's `job_id` is the `batch_id` plus its position, counted from 0 (e.g. `agent-batch-6f1c0d9e2b7a4c3f8e5d1a0b9c8d7e6f-0`). 1 to 128 characters of letters, digits, `-` and `_`. |
 
 ## Response Format
 
-The body is the response the original endpoint returned, stored when the run finished, so its shape depends on that endpoint. For example, an agent completion comes back with `job_id`, `success`, `name`, `outputs`, `usage` and `timestamp`, a swarm completion with `job_id`, `status`, `swarm_type`, `output` and `usage`, and an agent batch with `batch_id`, `total_requests`, `execution_time`, `timestamp` and `results`.
+The body is the response the original endpoint returned, stored when the run finished, so its shape depends on that endpoint. For example, an agent completion comes back with `job_id`, `success`, `name`, `outputs`, `usage` and `timestamp`, a swarm completion with `job_id`, `status`, `swarm_type`, `output` and `usage`, and an agent batch with `batch_id`, `total_requests`, `execution_time`, `timestamp`, `usage` and `results`.
 
 ### Example Response
 
