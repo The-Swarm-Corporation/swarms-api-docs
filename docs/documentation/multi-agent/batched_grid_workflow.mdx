@@ -535,7 +535,7 @@ To refine several *different* topics in parallel, issue one request per topic (l
 | `description` | string | No | A description of what the workflow does. Echoed in the response, as `null` when omitted |
 | `agent_completions` | array | Yes | List of agent configurations (see AgentSpec below). Paired 1:1 by index with `tasks`. At least 1 and at most 50 entries; a missing or empty list returns `422` |
 | `tasks` | array | Yes | List of task strings, one per agent, matched by index to `agent_completions`. At least 1 and at most 50 entries, and every task must contain text. Must be the same length as `agent_completions`. A missing or empty list, a blank task or a length mismatch returns `422` before any agent runs |
-| `max_loops` | integer | No | Number of times to rerun the same agent/task pairs, reusing the same agent instances (default: 1). Must be between 1 and 50 — values outside that range are rejected with a `422` validation error |
+| `max_loops` | integer | No | Number of times to rerun the same agent/task pairs, reusing the same agent instances (default: 1). Must be between 1 and 50 — values outside that range are rejected with a `422` validation error. So is a request whose agents' `max_loops`, added up and multiplied by this value, come to more than 10,000 |
 | `imgs` | array | No | Not supported: the grid runs every agent without images. Omit it, or send `null` or `[]`; a non-empty list returns `422` before any agent runs |
 
 ### AgentSpec

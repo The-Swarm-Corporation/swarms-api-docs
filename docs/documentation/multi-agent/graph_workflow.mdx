@@ -51,7 +51,7 @@ headers = {
 | `edges` | `List[EdgeSpec]` | No | `null` | List of edges connecting nodes, each an object with a `source` and a `target` that name one of the agents. An edge naming no agent, or edges that form a cycle, return 422 |
 | `entry_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as starting points |
 | `end_points` | `List[string]` | No | `null` | List of node IDs (agent names) that serve as ending points |
-| `max_loops` | `integer` | No | `1` | Maximum number of execution loops for the workflow, 1 to 50. Other values return 422 |
+| `max_loops` | `integer` | No | `1` | Maximum number of execution loops for the workflow, 1 to 50. Other values return 422. So does a request whose agents' `max_loops`, added up and multiplied by this value, come to more than 10,000 |
 | `task` | `string` | Yes | - | The task to be executed by the workflow. A missing or blank task returns 422 |
 | `img` | `string` | No | `null` | Optional `https://` image URL, `data:image` URI or base64-encoded PNG, JPEG, GIF or WEBP image for vision-enabled agents. Any other value returns 422 |
 | `auto_compile` | `boolean` | No | `true` | Whether to automatically compile the workflow for optimization |
